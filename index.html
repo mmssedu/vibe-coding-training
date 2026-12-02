@@ -12,19 +12,15 @@
 button{cursor:pointer;font-family:inherit}
 #toolbar{height:66px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border-bottom:1px solid #D8F0E8;position:fixed;inset:0 0 auto;z-index:9;padding:8px;flex-wrap:wrap}
 #toolbar button{font-size:14px;font-weight:700;color:#0B7F58;background:#fff;border:1px solid #BEE5D8;border-radius:8px;padding:9px 14px}
-#toolbar .primary{background:#0B7F58;color:#fff}#counter{font-size:14px;min-width:65px;text-align:center;font-weight:700;color:#354F53}
+#pager{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#354F53}#pageInput{width:56px;font:inherit;font-size:15px;font-weight:700;text-align:center;color:#0B7F58;border:1px solid #BEE5D8;border-radius:8px;padding:7px 4px;-moz-appearance:textfield}#pageInput::-webkit-outer-spin-button,#pageInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}#pageInput:focus{outline:2px solid #0E9F6E;outline-offset:1px}
 #stage{position:fixed;inset:66px 0 0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #deck{width:1920px;height:1080px;transform-origin:center center;flex:none}
 section.slide{width:1920px;height:1080px;position:relative;overflow:hidden;display:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 section.slide.active{display:block}section.slide aside{display:none}
 section p,section h2,section h3,section ul,section ol{margin:0}
 #notebox{position:fixed;bottom:14px;left:12%;right:12%;max-height:40vh;overflow:auto;padding:16px 24px;background:#fff;border:2px solid #D8F0E8;border-radius:12px;font-size:17px;line-height:1.6;z-index:10;box-shadow:0 5px 20px #0001}
-#toc{position:fixed;inset:66px 0 0;background:#fff;overflow:auto;padding:24px;z-index:8}
-#toc button{display:block;width:100%;text-align:left;padding:12px 20px;background:#fff;border:0;border-bottom:1px solid #D8F0E8;font-size:17px;color:#142929}
 [hidden]{display:none!important}
-@media(max-width:700px){#toolbar{height:100px;gap:5px}#toolbar button{font-size:12px;padding:6px 8px}#stage,#toc{top:100px}}
-@page{size:20in 11.25in;margin:0}
-@media print{html,body{background:#fff;width:1920px}#toolbar,#toc,#notebox{display:none!important}#stage{display:block;position:static;overflow:visible}#deck{width:1920px;height:auto;transform:none!important}section.slide{display:block!important;break-after:page;page-break-after:always}section.slide:last-child{break-after:auto}}
+@media(max-width:700px){#toolbar{height:100px;gap:5px}#toolbar button{font-size:12px;padding:6px 8px}#stage{top:100px}}
 
 /* 슬라이드 공통 서식 */
 section{background:#FFFFFF;color:#142929;font-family:'Noto Sans KR','Noto Sans CJK KR',Arial,sans-serif;padding:136px 120px 128px;box-sizing:border-box;word-break:keep-all;overflow-wrap:break-word}
@@ -130,7 +126,7 @@ ul.list.sm li,ol.list.sm li{margin:8px 0}
 </style>
 </head>
 <body>
-<nav id="toolbar"><button onclick="toggleToc()">목차</button><button onclick="go(current-1)">이전</button><span id="counter"></span><button onclick="go(current+1)">다음</button><button onclick="full()">전체 화면</button><button onclick="toggleNotes()">발표자 노트</button><button class="primary" onclick="printAll()">전체 인쇄 / PDF 저장</button></nav>
+<nav id="toolbar"><button onclick="go(current-1)">이전</button><label id="pager"><input id="pageInput" type="number" inputmode="numeric" min="1" aria-label="이동할 슬라이드 번호"><span id="pageTotal"></span></label><button onclick="go(current+1)">다음</button><button onclick="full()">전체 화면</button></nav>
 <main id="stage"><div id="deck">
 <section id="cover" data-title="생성형 AI와 바이브 코딩으로 만드는 나만의 교육 도구" class="slide cover"><div class="head"><p class="tag">도입</p><p class="pg">01 / 77</p></div><h1 style="transform:translate(0, 5px)">생성형 AI와 바이브 코딩으로&nbsp;<br>만드는 나만의 교육 도구</h1><div class="rule" style="transform:translate(0, 36px)"></div><p class="lead" style="transform:translate(0, 65px)">상록중학교 교사 장문석</p><div class="bar" style="width:25px"></div><aside>안녕하세요. 오늘 연수의 제목은 “코딩은 AI에게, 수업 설계는 교사에게”입니다. 코드는 생성형 AI가 작성하더라도, 무엇을 만들지, 왜 만들지, 학생에게 어떻게 쓰게 할지는 여전히 선생님의 몫이라는 뜻을 담았습니다. 오늘은 완벽한 결과물을 만드는 날이 아니라, 바이브 코딩의 첫 삽을 뜨는 날입니다.</aside></section>
 <section id="question" data-title="나도 만들고 싶은데, 어디서부터 시작하지?" class="slide statement"><div class="head"><p class="tag">도입</p><p class="pg">02 / 77</p></div><h1>나도 만들고 싶은데,<br>어디서부터 시작하지?</h1><p class="lead">동료 선생님들이 만든 웹앱과 웹게임을 보며<br>한 번쯤 해 보셨을 생각입니다.</p><div class="bar" style="width:50px"></div><aside>요즘 많은 선생님들이 바이브 코딩으로 수업 자료, 웹앱, 웹게임을 만들어 공유하고 있습니다. 그런 자료를 보면서 “나도 만들어 보고 싶은데, 도대체 어디서부터 시작해야 하지?”라는 생각을 해 보신 적이 있으실 겁니다. 오늘 연수는 바로 이 질문에 답하는 입문 연수입니다. 잠시 손을 들어 경험을 확인해 보아도 좋습니다. (예: 생성형 AI로 질문해 본 적 있는 분 / 웹앱을 만들어 본 적 있는 분)</aside></section>
@@ -210,18 +206,21 @@ ul.list.sm li,ol.list.sm li{margin:8px 0}
 <section id="ref1" data-title="참고 자료 ① Apps Script · 웹 기초" class="slide normal"><div class="head"><p class="tag">마무리</p><p class="pg">76 / 77</p></div><h1>참고 자료 ① Apps Script · 웹 기초</h1><div><div class="ref"><p class="rt">Google Apps Script 공식 문서</p><p class="ru"><a href="https://developers.google.com/apps-script">https://developers.google.com/apps-script</a></p></div><div class="ref"><p class="rt">Google Sheets 연동</p><p class="ru"><a href="https://developers.google.com/apps-script/guides/sheets">https://developers.google.com/apps-script/guides/sheets</a></p></div><div class="ref"><p class="rt">웹앱 제작</p><p class="ru"><a href="https://developers.google.com/apps-script/guides/web">https://developers.google.com/apps-script/guides/web</a></p></div><div class="ref"><p class="rt">HTML 서비스</p><p class="ru"><a href="https://developers.google.com/apps-script/guides/html">https://developers.google.com/apps-script/guides/html</a></p></div><div class="ref"><p class="rt">MDN Web Docs (한국어)</p><p class="ru"><a href="https://developer.mozilla.org/ko/">https://developer.mozilla.org/ko/</a></p></div></div><div class="bar" style="width:1895px"></div><aside>공식 문서 목록입니다. 서비스의 화면과 기능은 계속 바뀌므로, 연수 자료보다 공식 문서를 우선 확인합니다. Google Apps Script 문서는 2026년 12월 1일 기준으로 웹앱 배포 절차와 테스트 배포 안내를 확인했습니다. 일부 문서는 영어로 제공되므로 브라우저 번역 기능을 활용하거나, AI에게 문서 주소를 주고 요약을 부탁할 수 있습니다(요약은 원문과 대조).</aside></section>
 <section id="ref2" data-title="참고 자료 ② GitHub Pages · 오픈소스" class="slide normal"><div class="head"><p class="tag">마무리</p><p class="pg">77 / 77</p></div><h1>참고 자료 ② GitHub Pages · 오픈소스</h1><div><div class="ref"><p class="rt">GitHub Pages 공식 문서</p><p class="ru"><a href="https://docs.github.com/en/pages">https://docs.github.com/en/pages</a></p></div><div class="ref"><p class="rt">GitHub Pages 소개</p><p class="ru"><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages">https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages</a></p></div><div class="ref"><p class="rt">GitHub Pages 사이트 만들기</p><p class="ru"><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site">https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site</a></p></div><div class="ref"><p class="rt">Open Source Initiative · 오픈소스 정의</p><p class="ru"><a href="https://opensource.org/osd">https://opensource.org/osd</a></p></div></div><p class="note">Chart.js · Three.js · p5.js · KaTeX · Matter.js · Leaflet · Lucide · Tailwind CSS는 각 공식 사이트에서 라이선스를 확인합니다.</p><div class="bar" style="width:1920px"></div><aside>GitHub Pages 문서는 2026년 12월 1일 기준으로 게시 원본 설정(Deploy from a branch), 요금제별 사용 가능 범위, 사용 한도를 확인했습니다. 오픈소스 라이브러리 공식 사이트: chartjs.org, threejs.org, p5js.org, katex.org, brm.io/matter-js, leafletjs.com, lucide.dev, tailwindcss.com.</aside></section>
 </div></main>
-<div id="toc" hidden></div><aside id="notebox" hidden></aside>
+<aside id="notebox" hidden></aside>
 <script>
-const slides=[...document.querySelectorAll('section.slide')],counter=document.querySelector('#counter'),deck=document.querySelector('#deck'),stage=document.querySelector('#stage'),toc=document.querySelector('#toc'),nb=document.querySelector('#notebox');let current=0;
+const slides=[...document.querySelectorAll('section.slide')],deck=document.querySelector('#deck'),stage=document.querySelector('#stage'),nb=document.querySelector('#notebox'),pageInput=document.querySelector('#pageInput');let current=0;
+document.querySelector('#pageTotal').textContent='/ '+slides.length;pageInput.max=slides.length;
 function fit(){const s=Math.min(stage.clientWidth/1920,stage.clientHeight/1080);deck.style.transform='scale('+s+')'}
-function go(i){current=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('active',j===current));counter.textContent=(current+1)+' / '+slides.length;history.replaceState(null,'','#'+(current+1));if(!nb.hidden)notes()}
+function go(i){current=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('active',j===current));pageInput.value=current+1;history.replaceState(null,'','#'+(current+1));if(!nb.hidden)notes()}
+function jump(){const n=parseInt(pageInput.value,10);if(Number.isFinite(n))go(n-1);else pageInput.value=current+1}
+pageInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();jump();pageInput.blur()}else if(e.key==='Escape'){pageInput.value=current+1;pageInput.blur()}e.stopPropagation()});
+pageInput.addEventListener('change',jump);pageInput.addEventListener('focus',()=>pageInput.select());
 function notes(){const a=slides[current].querySelector('aside');nb.textContent=a?a.textContent:'발표자 노트 없음'}
-function toggleNotes(){nb.hidden=!nb.hidden;notes()}function toggleToc(){toc.hidden=!toc.hidden}
-slides.forEach((s,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'  '+s.dataset.title;b.onclick=()=>{go(i);toc.hidden=true};toc.appendChild(b)});
-document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(current+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);else if(e.key==='Escape'){toc.hidden=true;nb.hidden=true}});
+function toggleNotes(){nb.hidden=!nb.hidden;notes()}
+document.addEventListener('keydown',e=>{if(e.code==='Backquote'&&(e.ctrlKey||e.metaKey)){e.preventDefault();toggleNotes();return}
+if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(current+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);else if(e.key==='Escape'){nb.hidden=true}});
 let tx=null;stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});stage.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)go(current+(d<0?1:-1));tx=null});
 function full(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen&&document.exitFullscreen()}
-async function printAll(){if(document.fonts)await document.fonts.ready;window.print()}
 window.addEventListener('resize',fit);go((parseInt(location.hash.slice(1))||1)-1);fit();
 </script>
 </body>

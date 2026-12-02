@@ -7,8 +7,9 @@
 - 원본 덱: Claude 슬라이드 아티팩트(77장). 이 저장소의 `index.html`은 그 덱을 단일 HTML 강의 웹페이지로 옮긴 것
 
 ## 파일
-- `index.html`: 1920×1080 슬라이드 77장. 상단 도구 막대(목차, 이전/다음, 전체 화면, 발표자 노트, 인쇄/PDF), 방향키·스와이프 이동, `#번호` 해시로 특정 슬라이드 열기
-- 슬라이드 = `<section class="slide …">`, 발표자 노트 = 각 section 안의 `<aside>` (화면에 숨김, 노트 버튼으로 표시)
+- `index.html`: 1920×1080 슬라이드 77장. 상단 도구 막대는 이전 · [번호 입력칸] / 77 · 다음 · 전체 화면만 둔다(목차·발표자 노트 버튼·인쇄/PDF 기능은 사용자 요청으로 삭제, 다시 넣지 말 것)
+- 번호 입력칸에 숫자를 넣고 Enter → 해당 슬라이드로 이동(범위 밖 숫자는 1~77로 맞춤). 방향키·PageUp/Down·Home/End·스와이프 이동, `#번호` 해시로 특정 슬라이드 열기
+- 슬라이드 = `<section class="slide …">`, 발표자 노트 = 각 section 안의 `<aside>`. 화면에 안내 없이 단축키 Ctrl+` (Mac은 Cmd+`도 가능)로만 열고 닫으며, Esc로 닫는다
 - 구성: 도입(1–7) · PART 01 생성형 AI(8–20) · PART 02 데이터와 GAS(21–44) · PART 03 GitHub Pages(45–60) · PART 04 더 발전시키기(61–71) · 마무리·참고 자료(72–77)
 
 ## 디자인 기준 (반드시 유지)
@@ -30,6 +31,6 @@
 - Apps Script 웹앱: 배포 → 새 배포 → 웹 앱. 테스트 배포 URL은 /dev, 편집 권한자만 접근. 동시 쓰기 충돌은 LockService
 
 ## 남은 작업
-1. 저장소 Settings → Pages에서 main / (root)로 게시 활성화
-2. https://mmssedu.github.io/vibe-coding-training/ 접속해 77장 표시, 목차·노트·인쇄 동작 확인
+1. (완료) GitHub Pages 게시: main / (root)
+2. https://mmssedu.github.io/vibe-coding-training/ 게시 완료. 수정 후 쪽 번호 이동·노트 단축키 동작 확인
 3. 공개 범위 점검: 표지의 소속·성함, 발표자 노트가 공개됨. 노트 제외 요청 시 `<aside>` 제거본 별도 게시
