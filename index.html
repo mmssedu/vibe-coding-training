@@ -131,31 +131,6 @@ kbd{font-family:inherit;font-size:12px;font-weight:700;color:var(--deep);backgro
 .copy:hover,.copy.ok{background:var(--deep)}
 .prompt-tip{margin-top:18px;font-size:15px;color:var(--sub)}
 
-/* 준비물 */
-.preps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
-.prep{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
-.prep .c-tag{font-size:13px;font-weight:900;color:var(--accent);letter-spacing:.08em}
-.prep h3{font-size:18px;margin:8px 0 6px}
-.prep p{font-size:15px;color:var(--sub)}
-.prep.warn{background:#FFFBEB;border-color:#F3E2A9}
-.prep.warn .c-tag{color:#9A6700}
-
-/* 강사 소개 */
-.inst{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;margin-top:36px}
-.inst-card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:28px}
-.avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;color:#fff;background:linear-gradient(135deg,#0E9F6E,#7FD3B4)}
-.inst-card h3{font-size:22px;margin-top:16px}
-.inst-card .aff{font-size:15px;color:var(--muted)}
-.inst-card ul{list-style:none;padding:0;margin-top:14px;display:grid;gap:4px;font-size:15px;color:var(--sub)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-.chip{font-size:13px;font-weight:500;color:var(--deep);background:#fff;border:1px solid var(--line2);border-radius:999px;padding:4px 11px}
-.stats4{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:28px}
-.st-h{font-size:15px;font-weight:700;color:var(--sub)}
-.st-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
-.st .v{font-size:clamp(34px,4vw,48px);font-weight:900;color:var(--accent);line-height:1.1;letter-spacing:-.02em}
-.st .v i{font-style:normal;font-size:18px;color:var(--sub);margin-left:2px}
-.st span{display:block;font-size:14px;color:var(--sub);margin-top:6px}
-
 /* 마무리 */
 .closing{position:relative;overflow:hidden;padding:96px 0;text-align:center}
 .closing h2{position:relative;font-size:clamp(28px,4vw,46px);line-height:1.3;font-weight:900;letter-spacing:-.02em}
@@ -177,8 +152,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 @media (max-width:960px){
   .hx-body{grid-template-columns:1fr;gap:40px}
   .parts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .preps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .inst{grid-template-columns:1fr}
   .top nav{display:none}
   .top .btn{margin-left:auto}
 }
@@ -186,8 +159,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
   .wrap{padding:0 16px}
   .hero{padding:40px 0 64px}
   .hx-info{grid-template-columns:1fr}
-  .parts,.prompts,.preps{grid-template-columns:1fr}
-  .st-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .parts,.prompts{grid-template-columns:1fr}
   section.sec{padding:64px 0}
   .flowbar{height:12px;grid-template-columns:repeat(6,1fr)!important}
   .slots{grid-template-columns:1fr!important}
@@ -200,7 +172,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 <body>
 <header class="top" id="top"><div class="wrap">
   <span class="org">바이브 코딩 교원 연수</span>
-  <nav aria-label="바로가기"><a href="#flow">연수 흐름</a><a href="#parts">강의 입장</a><a href="#prompts">프롬프트 모음</a><a href="#prep">준비물</a><a href="#teacher">강사 소개</a></nav>
+  <nav aria-label="바로가기"><a href="#flow">연수 흐름</a><a href="#parts">강의 입장</a><a href="#prompts">프롬프트 모음</a></nav>
   <a class="btn sm" href="slides.html#1">강의 입장</a>
 </div></header>
 
@@ -279,43 +251,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
   <p class="prompt-tip reveal">AI가 만든 결과물은 초안입니다. 과학 개념·정답·해설과 코드 동작은 교사가 직접 확인합니다.</p>
 </div></section>
 
-<section class="sec" id="prep"><div class="wrap">
-  <span class="kicker reveal">준비물</span>
-  <h2 class="sec-h reveal d1">시작 전에 <em>이것만</em> 준비해 주세요</h2>
-  <div class="preps">
-    <div class="prep reveal d1"><b class="c-tag">01</b><h3>컴퓨터와 브라우저</h3><p>크롬 등 최신 브라우저가 설치된 PC. 슬라이드와 실습 창을 나란히 띄우면 편합니다.</p></div>
-    <div class="prep reveal d2"><b class="c-tag">02</b><h3>생성형 AI 서비스</h3><p>로그인한 생성형 AI 대화창 하나. 퀴즈와 웹앱 코드를 요청할 때 씁니다.</p></div>
-    <div class="prep reveal d3"><b class="c-tag">03</b><h3>Google 계정</h3><p>Google Sheets와 Apps Script로 자리 바꾸기 웹앱을 만들 때 필요합니다.</p></div>
-    <div class="prep reveal d3"><b class="c-tag">04</b><h3>GitHub 계정</h3><p>퀴즈 웹앱을 GitHub Pages로 배포해 링크로 나눌 때 필요합니다.</p></div>
-  </div>
-  <div class="preps" style="grid-template-columns:1fr;margin-top:16px">
-    <div class="prep warn reveal"><b class="c-tag">꼭 지켜 주세요</b><h3>실습에는 가상 데이터만 씁니다</h3><p>실습 명단은 ‘가상학생01~08’처럼 가상 정보만 씁니다. 실제 학생 이름·번호·성적·상담 내용 같은 개인정보와 API 비밀키는 AI 대화창이나 공개 저장소에 올리지 않습니다.</p></div>
-  </div>
-</div></section>
-
-<section class="sec alt" id="teacher"><div class="wrap">
-  <span class="kicker reveal">강사 소개</span>
-  <h2 class="sec-h reveal d1">현장 교사가 <em>직접 만들며</em> 안내합니다</h2>
-  <div class="inst">
-    <aside class="inst-card reveal d1">
-      <div class="avatar" aria-hidden="true">장</div>
-      <h3>장문석</h3>
-      <p class="aff">상록중학교 교사</p>
-      <ul><li>경기도 중학교 과학 교사</li><li>수업과 학급 운영에 필요한 웹앱을 바이브 코딩으로 만들어 씁니다</li></ul>
-      <div class="chips"><span class="chip">중학교 과학</span><span class="chip">바이브 코딩</span><span class="chip">Google Apps Script</span><span class="chip">GitHub Pages</span></div>
-    </aside>
-    <div class="stats4 reveal d2">
-      <p class="st-h">이번 연수에서 다루는 것</p>
-      <div class="st-row">
-        <div class="st"><p class="v"><b data-count="77">77</b><i>장</i></p><span>강의 슬라이드</span></div>
-        <div class="st"><p class="v"><b data-count="4">4</b><i>개</i></p><span>파트</span></div>
-        <div class="st"><p class="v"><b data-count="2">2</b><i>개</i></p><span>실습 웹앱</span></div>
-        <div class="st"><p class="v"><b data-count="11">11</b><i>개</i></p><span>실습 프롬프트</span></div>
-      </div>
-    </div>
-  </div>
-</div></section>
-
 <section class="closing">
   <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
@@ -340,16 +275,11 @@ var top=D.getElementById('top');
 function onScroll(){top.classList.toggle('sc',W.scrollY>24)}
 W.addEventListener('scroll',onScroll,{passive:true});onScroll();
 
-/* 숫자 카운트 */
-function countUp(e){var to=parseFloat(e.dataset.count)||0,t0=null;if(reduce){e.textContent=to;return}
-  function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1200);p=1-Math.pow(1-p,3);e.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(step)}
-  requestAnimationFrame(step)}
-
 /* 스크롤 등장 */
 var els=$$('.reveal');
 if(reduce||!W.IntersectionObserver){els.forEach(function(e){e.classList.add('in')})}
 else{
-  var io=new IntersectionObserver(function(list){list.forEach(function(en){if(!en.isIntersecting)return;en.target.classList.add('in');io.unobserve(en.target);$$('[data-count]',en.target).forEach(countUp)})},{threshold:.14,rootMargin:'0px 0px -6% 0px'});
+  var io=new IntersectionObserver(function(list){list.forEach(function(en){if(!en.isIntersecting)return;en.target.classList.add('in');io.unobserve(en.target)})},{threshold:.14,rootMargin:'0px 0px -6% 0px'});
   els.forEach(function(e){io.observe(e)});
 }
 
