@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 도구: 타이머 · 발표자 뽑기 · 예시 웹앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--accent:#0E9F6E;--deep:#0B7F58;--pale:#EEF8F5;--line:#D8F0E8;--ink:#142929;--sub:#354F53;--muted:#667D83;--warn:#C2410C}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,calc(1.1vw + 12.6px),24px)}
+body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;word-break:keep-all;display:flex;flex-direction:column}
+button,input{font:inherit}
+header{display:flex;align-items:center;gap:.4rem;padding:.5rem 1.2rem;background:#fff;border-bottom:1px solid var(--line)}
+header h1{margin:0 auto 0 0;font-size:1rem;font-weight:900}
+.tab{font-size:.85rem;font-weight:700;color:var(--sub);background:#fff;border:2px solid var(--line);border-radius:99px;padding:.3rem .9rem;cursor:pointer}
+.tab[aria-selected=true]{color:#fff;background:var(--accent);border-color:var(--accent)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem 1.2rem;gap:.9rem;text-align:center}
+.btn{font-weight:700;font-size:.9rem;color:#fff;background:var(--accent);border:0;border-radius:.7rem;padding:.55rem 1.3rem;cursor:pointer}
+.btn:hover{background:var(--deep)}
+.btn.ghost{color:var(--deep);background:#fff;border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+/* 타이머 */
+.clock{font-size:5.4rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--ink)}
+.clock.end{color:var(--warn);animation:blink 1s steps(2) 3}
+@keyframes blink{50%{opacity:.25}}
+.track{width:min(36rem,90%);height:.6rem;background:#fff;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;transition:transform .25s linear}
+.pre{font-size:.8rem;padding:.35rem .8rem}
+.msg{min-height:1.3em;margin:0;font-size:.85rem;font-weight:700;color:var(--warn)}
+/* 발표자 뽑기 */
+.pick{min-width:16rem;font-size:2.6rem;font-weight:900;color:var(--deep);background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.6rem 1.4rem}
+.pick.roll{color:var(--muted)}
+.names{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;max-width:38rem}
+.names span{font-size:.75rem;font-weight:700;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:99px;padding:.2rem .65rem}
+.names span.done{color:var(--muted);background:transparent;text-decoration:line-through}
+.names span.now{color:#fff;background:var(--accent);border-color:var(--accent)}
+label{display:flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:700;color:var(--sub)}
+input[type=checkbox]{width:1rem;height:1rem;accent-color:var(--accent)}
+footer{font-size:.65rem;color:var(--muted);text-align:center;padding:.3rem 1rem .6rem}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}.clock.end{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>수업 도구</h1>
+<button class="tab" role="tab" aria-selected="true" data-p="timer">타이머</button>
+<button class="tab" role="tab" aria-selected="false" data-p="picker">발표자 뽑기</button></header>
+<main id="timer">
+  <div class="clock" id="clock">03:00</div>
+  <div class="track"><i id="bar"></i></div>
+  <div class="row">
+    <button class="btn ghost pre" data-m="1">1분</button><button class="btn ghost pre" data-m="3">3분</button>
+    <button class="btn ghost pre" data-m="5">5분</button><button class="btn ghost pre" data-m="10">10분</button>
+    <button class="btn ghost pre" data-add="30">+30초</button>
+  </div>
+  <div class="row"><button class="btn" id="start">시작</button><button class="btn ghost" id="reset">다시</button></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</main>
+<main id="picker" hidden>
+  <div class="pick" id="pick" aria-live="polite">누가 발표할까요?</div>
+  <div class="row"><button class="btn" id="draw">뽑기</button><button class="btn ghost" id="again">처음부터</button></div>
+  <label><input type="checkbox" id="noRepeat" checked> 한 번 뽑힌 학생은 빼기</label>
+  <div class="names" id="names"></div>
+</main>
+<footer>강의용 예시 웹앱입니다. 학생 이름은 가상학생01~08만 사용하며, 아무 것도 저장하지 않습니다.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 탭 */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t));
+  $('timer').hidden = t.dataset.p !== 'timer'; $('picker').hidden = t.dataset.p !== 'picker';
+});
+/* 타이머: 끝나는 시각을 기준으로 계산해 탭을 오가도 정확함 */
+let total = 180, left = 180, endAt = 0, run = null;
+function show(){ const s = Math.max(0, Math.ceil(left)); $('clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); $('bar').style.transform = `scaleX(${total ? Math.max(0, left) / total : 0})`; }
+function stop(){ clearInterval(run); run = null; $('start').textContent = left > 0 ? '계속' : '시작'; }
+function set(sec){ stop(); total = left = sec; $('start').textContent = '시작'; $('clock').classList.remove('end'); $('msg').textContent = ''; show(); }
+$('start').onclick = () => {
+  if (run) { left = (endAt - Date.now()) / 1000; stop(); return; }
+  if (left <= 0) set(total);
+  endAt = Date.now() + left * 1000; $('start').textContent = '멈춤'; $('clock').classList.remove('end'); $('msg').textContent = '';
+  run = setInterval(() => { left = (endAt - Date.now()) / 1000; if (left <= 0) { left = 0; stop(); $('start').textContent = '시작'; $('clock').classList.add('end'); $('msg').textContent = '시간이 끝났어요!'; } show(); }, 200);
+};
+$('reset').onclick = () => set(total);
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => set(+b.dataset.m * 60));
+document.querySelector('[data-add]').onclick = () => { if (run) { endAt += 30000; total += 30; left = (endAt - Date.now()) / 1000; } else { left += 30; total = Math.max(total, left); } show(); };
+show();
+/* 발표자 뽑기: 가상학생01~08 */
+const NAMES = Array.from({length: 8}, (_, i) => '가상학생' + String(i + 1).padStart(2, '0'));
+let done = new Set(), rolling = false;
+function drawNames(now){ $('names').innerHTML = NAMES.map(n => `<span class="${n === now ? 'now' : done.has(n) ? 'done' : ''}">${n}</span>`).join(''); }
+$('draw').onclick = () => {
+  if (rolling) return;
+  const pool = $('noRepeat').checked ? NAMES.filter(n => !done.has(n)) : NAMES;
+  if (!pool.length) { $('pick').textContent = '모두 뽑았어요'; return; }
+  const win = pool[Math.floor(Math.random() * pool.length)];
+  const finish = () => { rolling = false; done.add(win); $('pick').classList.remove('roll'); $('pick').textContent = win; drawNames(win); $('draw').disabled = false; };
+  if (still) return finish();
+  rolling = true; $('draw').disabled = true; $('pick').classList.add('roll');
+  let k = 0; const spin = () => { $('pick').textContent = pool[k++ % pool.length]; if (k < 12) setTimeout(spin, 40 + k * 10); else finish(); }; spin();
+};
+$('again').onclick = () => { done.clear(); $('pick').textContent = '누가 발표할까요?'; drawNames(); };
+drawNames();
+/* 강의 슬라이드 안에 넣었을 때: 넘김 키는 슬라이드로 보냄 */
+if (window.parent !== window) addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select')) return;
+  if (['PageDown','PageUp','ArrowRight','ArrowLeft','Home','End','g','G','ㅎ'].includes(e.key)) { e.preventDefault(); parent.postMessage({deckKey: e.key}, '*'); }
+});
+</script>
+</body>
+</html>

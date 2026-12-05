@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>랜덤 자리 바꾸기 · 예시 웹앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--accent:#0E9F6E;--deep:#0B7F58;--pale:#EEF8F5;--line:#D8F0E8;--ink:#142929;--sub:#354F53;--muted:#667D83}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,calc(1.1vw + 12.6px),24px)}
+body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;word-break:keep-all;display:flex;flex-direction:column}
+button,input{font:inherit}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;padding:.6rem 1.2rem;background:#fff;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:1rem;font-weight:900;margin-right:auto}
+label{display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700;color:var(--sub)}
+input[type=number]{width:3.6rem;text-align:center;font-weight:700;color:var(--deep);border:2px solid var(--line);border-radius:.5rem;padding:.2rem .3rem}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font-weight:700;font-size:.9rem;color:#fff;background:var(--accent);border:0;border-radius:.7rem;padding:.5rem 1.2rem;cursor:pointer}
+.btn:hover{background:var(--deep)}
+main{flex:1;padding:.8rem 1.2rem 1rem;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.board{width:min(60%,24rem);text-align:center;font-size:.8rem;font-weight:700;color:#fff;background:#2F5D50;border-radius:.4rem;padding:.25rem 0;margin-bottom:.9rem}
+.seats{display:grid;grid-template-columns:repeat(var(--cols,5),auto);gap:.7rem 1.1rem;justify-content:center}
+.pair{display:flex;gap:.25rem;padding:.25rem;border-radius:.6rem;background:#fff;border:1px solid var(--line)}
+.seat{width:2.9rem;height:2.3rem;display:grid;place-items:center;font-size:.95rem;font-weight:900;color:var(--ink);background:var(--pale);border-radius:.4rem}
+.seat.empty{background:transparent;border:1px dashed var(--line)}
+.seat.spin{animation:spin .45s ease both}
+@keyframes spin{0%{transform:rotateX(0);color:transparent}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.info{margin:.9rem 0 0;font-size:.75rem;color:var(--muted);text-align:center}
+@media(prefers-reduced-motion:reduce){.seat.spin{animation:none}}
+@media(max-width:560px){.seats{--cols:3!important}}
+</style>
+</head>
+<body>
+<header><h1>랜덤 자리 바꾸기</h1>
+<label>학생 수 <input type="number" id="n" min="2" max="40" value="30"></label>
+<button class="btn" id="go">다시 배치하기</button></header>
+<main>
+<div class="board">칠판</div>
+<div class="seats" id="seats"></div>
+<p class="info" id="info"></p>
+</main>
+<script>
+/* 이름 없이 번호만 사용합니다. 아무 것도 저장하지 않으므로 새로 고치면 처음부터 다시 섞습니다. */
+const seatsEl = document.getElementById('seats'), nEl = document.getElementById('n'), info = document.getElementById('info');
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function arrange(){
+  let n = Math.round(+nEl.value) || 30; n = Math.max(2, Math.min(40, n)); nEl.value = n;
+  const nums = shuffle(Array.from({length: n}, (_, i) => i + 1)), pairs = [];
+  for (let i = 0; i < nums.length; i += 2) pairs.push([nums[i], nums[i + 1]]);
+  seatsEl.style.setProperty('--cols', Math.min(5, Math.ceil(Math.sqrt(pairs.length * 1.6))));
+  seatsEl.innerHTML = pairs.map((p, k) => '<div class="pair">' + p.map(v =>
+    v ? `<span class="seat spin" style="animation-delay:${k * 25}ms">${String(v).padStart(2, '0')}</span>` : '<span class="seat empty"></span>').join('') + '</div>').join('');
+  info.textContent = `${n}명을 두 명씩 ${pairs.length}개의 짝으로 배치했습니다. ${n % 2 ? '홀수라서 한 자리는 비어 있습니다. ' : ''}기록은 저장하지 않습니다.`;
+}
+document.getElementById('go').onclick = arrange;
+nEl.addEventListener('change', arrange);
+nEl.addEventListener('keydown', e => { if (e.key === 'Enter') arrange(); });
+arrange();
+/* 강의 슬라이드 안에 넣었을 때: 넘김 키는 슬라이드로 보냄 */
+if (window.parent !== window) addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select')) return;
+  if (['PageDown','PageUp','ArrowRight','ArrowLeft','Home','End','g','G','ㅎ'].includes(e.key)) { e.preventDefault(); parent.postMessage({deckKey: e.key}, '*'); }
+});
+</script>
+</body>
+</html>

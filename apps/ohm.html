@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>옴의 법칙 시뮬레이션 · 예시 웹앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--accent:#0E9F6E;--deep:#0B7F58;--pale:#EEF8F5;--line:#D8F0E8;--ink:#142929;--sub:#354F53;--muted:#667D83;--wire:#354F53;--e:#2563EB}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,calc(1.1vw + 12.6px),24px)}
+body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;word-break:keep-all;display:flex;flex-direction:column}
+button,input{font:inherit}
+header{display:flex;align-items:center;gap:1rem;padding:.6rem 1.2rem;background:#fff;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:1rem;font-weight:900}
+header p{margin:0 0 0 auto;font-size:.75rem;color:var(--muted)}
+main{flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:.9rem;padding:.8rem 1.2rem 1rem;min-height:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:.7rem .9rem;min-width:0}
+.col{display:flex;flex-direction:column;gap:.7rem;min-height:0}
+svg{display:block;width:100%;height:auto}
+.circ{max-height:11.5rem;margin:0 auto}
+.wire{fill:none;stroke:var(--wire);stroke-width:4;stroke-linecap:round}
+.meter circle{fill:#fff;stroke:var(--wire);stroke-width:4}
+.meter text{font-size:26px;font-weight:900;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.lab{font-size:20px;font-weight:700;fill:var(--sub);text-anchor:middle}
+.val{font-size:22px;font-weight:900;fill:var(--deep);text-anchor:middle}
+.legend{display:flex;justify-content:center;gap:1rem;margin:.3rem 0 0;font-size:.7rem;color:var(--sub)}
+.legend i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--e);margin-right:.25rem;vertical-align:middle}
+.ctl{display:grid;grid-template-columns:4.2rem 1fr 4.4rem;align-items:center;gap:.5rem;font-size:.85rem;font-weight:700;color:var(--sub)}
+.ctl output{text-align:right;color:var(--deep);font-weight:900}
+input[type=range]{width:100%;accent-color:var(--accent);height:1.4rem}
+.res{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;background:var(--pale);border-radius:.7rem;padding:.4rem .8rem;margin-top:.5rem}
+.res span{font-size:.8rem;font-weight:700;color:var(--sub)}
+.res b{font-size:1.5rem;font-weight:900;color:var(--deep)}
+.ma{margin:.25rem .2rem 0;text-align:right;font-size:.75rem;color:var(--muted)}
+.keys{display:flex;flex-wrap:wrap;gap:.2rem .7rem;font-size:.68rem;color:var(--sub)}
+.keys i{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin-right:.2rem}
+.row{display:flex;gap:.5rem;margin-top:.55rem}
+.btn{flex:1;font-weight:700;font-size:.82rem;color:#fff;background:var(--accent);border:0;border-radius:.6rem;padding:.45rem .6rem;cursor:pointer}
+.btn:hover{background:var(--deep)}
+.btn.ghost{color:var(--deep);background:#fff;border:2px solid var(--line)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 .2rem;font-size:.8rem;font-weight:700;color:var(--sub)}
+.gh small{font-weight:500;color:var(--muted);font-size:.68rem}
+.axis{stroke:#9DB4B9;stroke-width:1.5}.gridl{stroke:#E6F1EE;stroke-width:1}
+.tick{font-size:13px;fill:var(--muted);text-anchor:middle}
+.gcard{display:flex;flex-direction:column;flex:1;min-height:0}
+#graph{flex:1;min-height:9rem;width:100%}
+@media(min-width:641px){body{height:100vh}main{grid-template-rows:minmax(0,1fr)}}
+@media(max-width:640px){main{grid-template-columns:1fr}#graph{height:14rem;flex:none}}
+</style>
+</head>
+<body>
+<header><h1>옴의 법칙 시뮬레이션</h1><p>전압과 저항을 바꾸며 전류를 관찰해 보세요</p></header>
+<main>
+  <div class="col">
+    <div class="card">
+      <svg class="circ" viewBox="0 0 400 310" aria-label="전원 장치, 저항, 전류계, 전압계가 연결된 회로">
+        <!-- 전선 (전원의 두 극 사이는 비움) -->
+        <path class="wire" d="M190 260 H40 V100 H360 V260 H210"/>
+        <!-- 전압계: 저항의 양 끝에 병렬 -->
+        <path class="wire" d="M135 100 V40 H175 M225 40 H265 V100"/>
+        <g class="meter"><circle cx="200" cy="40" r="25"/><text x="200" y="41">V</text></g>
+        <text class="val" id="tV" x="276" y="52" style="text-anchor:start">6.0 V</text>
+        <!-- 저항 -->
+        <rect x="150" y="88" width="100" height="24" fill="#fff"/>
+        <polyline class="wire" points="150,100 158,88 170,112 182,88 194,112 206,88 218,112 230,88 242,112 250,100"/>
+        <text class="lab" x="200" y="140" id="tR">저항 30 Ω</text>
+        <!-- 전류계: 직렬 -->
+        <rect x="335" y="155" width="50" height="50" fill="#fff"/>
+        <g class="meter"><circle cx="360" cy="180" r="25"/><text x="360" y="181">A</text></g>
+        <text class="val" id="tI" x="326" y="188" style="text-anchor:end">0.20 A</text>
+        <!-- 전원 장치: 긴 선이 (+)극 -->
+        <line x1="190" y1="238" x2="190" y2="282" stroke="var(--wire)" stroke-width="5"/>
+        <line x1="210" y1="248" x2="210" y2="272" stroke="var(--wire)" stroke-width="9"/>
+        <text class="lab" x="174" y="236">+</text><text class="lab" x="228" y="236">−</text>
+        <text class="lab" x="200" y="304" style="font-size:16px">전원 장치</text>
+        <g id="electrons"></g>
+        <path id="ePath" d="M210 260 H360 V100 H40 V260 H190" fill="none" stroke="none"/>
+      </svg>
+      <p class="legend"><span><i></i>전자: (−)극 → (+)극 쪽으로 이동</span><span>빠를수록 전류가 셈</span></p>
+    </div>
+    <div class="card">
+      <div class="ctl"><span>전압 V</span><input type="range" id="v" min="0" max="12" step="0.5" value="6" aria-label="전압"><output id="ov">6.0 V</output></div>
+      <div class="ctl"><span>저항 R</span><input type="range" id="r" min="10" max="100" step="10" value="30" aria-label="저항"><output id="or">30 Ω</output></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card">
+      <div class="res"><span>전류 I = V ÷ R</span><b id="oi">0.20 A</b></div>
+      <p class="ma">= <span id="oma">200 mA</span> (밀리암페어)</p>
+      <div class="row"><button class="btn" id="rec">이 값 기록하기</button><button class="btn ghost" id="clr">기록 지우기</button></div>
+    </div>
+    <div class="card gcard">
+      <p class="gh">전압–전류 그래프 <small id="cnt">기록 0개</small></p>
+      <div class="keys" id="keys"></div>
+      <svg viewBox="0 0 400 240" id="graph" aria-label="기록한 값의 전압-전류 그래프"></svg>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const vEl = $('v'), rEl = $('r'), path = $('ePath'), eg = $('electrons');
+const COLORS = ['#0E9F6E','#2563EB','#C2410C','#7C3AED','#B45309','#0F766E','#BE185D','#4D7C0F','#1D4ED8','#9F1239'];
+let records = [];
+const fmtA = i => i < 0.1 ? i.toFixed(3) : i.toFixed(2);
+function update(){
+  const V = +vEl.value, R = +rEl.value, I = V / R;
+  $('ov').textContent = V.toFixed(1) + ' V'; $('or').textContent = R + ' Ω';
+  $('tV').textContent = V.toFixed(1) + ' V'; $('tR').textContent = '저항 ' + R + ' Ω';
+  $('tI').textContent = fmtA(I) + ' A'; $('oi').textContent = fmtA(I) + ' A';
+  $('oma').textContent = Math.round(I * 1000) + ' mA';
+}
+/* 전자: 경로를 따라 움직이는 점, 속도는 전류에 비례 (실제 속도와 같은 비율은 아님) */
+const L = path.getTotalLength(), N = 18, dots = [];
+for (let k = 0; k < N; k++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', 6); c.setAttribute('fill', 'var(--e)'); eg.appendChild(c); dots.push(c); }
+let off = 0, last = performance.now();
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function place(){ dots.forEach((c, k) => { const p = path.getPointAtLength((off + k * L / N) % L); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); }); }
+function tick(t){ const dt = Math.min(0.05, (t - last) / 1000); last = t; if (!still) { off = (off + (+vEl.value / +rEl.value) * 140 * dt) % L; place(); } requestAnimationFrame(tick); }
+place(); requestAnimationFrame(tick);
+/* 그래프 */
+const G = {x0: 46, y0: 196, w: 330, h: 168, vmax: 12, imax: 1.2};
+function drawGraph(){
+  let s = '';
+  for (let v = 0; v <= 12; v += 2) { const x = G.x0 + v / G.vmax * G.w; s += `<line class="gridl" x1="${x}" y1="${G.y0 - G.h}" x2="${x}" y2="${G.y0}"/><text class="tick" x="${x}" y="${G.y0 + 18}">${v}</text>`; }
+  for (let i = 0; i <= 1.2001; i += 0.3) { const y = G.y0 - i / G.imax * G.h; s += `<line class="gridl" x1="${G.x0}" y1="${y}" x2="${G.x0 + G.w}" y2="${y}"/><text class="tick" x="${G.x0 - 20}" y="${y + 5}">${i.toFixed(1)}</text>`; }
+  s += `<line class="axis" x1="${G.x0}" y1="${G.y0}" x2="${G.x0 + G.w}" y2="${G.y0}"/><line class="axis" x1="${G.x0}" y1="${G.y0}" x2="${G.x0}" y2="${G.y0 - G.h}"/>`;
+  s += `<text class="tick" x="${G.x0 + G.w}" y="${G.y0 + 34}" style="text-anchor:end">전압 (V)</text><text class="tick" x="${G.x0 + 8}" y="${G.y0 - G.h - 8}" style="text-anchor:start">전류 (A)</text>`;
+  const rs = [...new Set(records.map(r => r.R))];
+  records.forEach(r => { const x = G.x0 + r.V / G.vmax * G.w, y = G.y0 - r.I / G.imax * G.h, c = COLORS[rs.indexOf(r.R) % COLORS.length]; s += `<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`; });
+  $('keys').innerHTML = rs.map((R, k) => `<span><i style="background:${COLORS[k % COLORS.length]}"></i>저항 ${R} Ω</span>`).join('');
+  $('graph').innerHTML = s;
+  $('cnt').textContent = `기록 ${records.length}개`;
+}
+$('rec').onclick = () => { const V = +vEl.value, R = +rEl.value; if (!records.some(r => r.V === V && r.R === R)) records.push({V, R, I: V / R}); drawGraph(); };
+$('clr').onclick = () => { records = []; drawGraph(); };
+vEl.oninput = rEl.oninput = update;
+update(); drawGraph();
+/* 강의 슬라이드 안에 넣었을 때: 넘김 키는 슬라이드로 보냄 (조절 막대를 고른 동안은 제외) */
+if (window.parent !== window) addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select')) return;
+  if (['PageDown','PageUp','ArrowRight','ArrowLeft','Home','End','g','G','ㅎ'].includes(e.key)) { e.preventDefault(); parent.postMessage({deckKey: e.key}, '*'); }
+});
+</script>
+</body>
+</html>

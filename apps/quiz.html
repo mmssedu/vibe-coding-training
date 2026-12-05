@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전류와 전압 퀴즈 · 예시 웹앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--accent:#0E9F6E;--deep:#0B7F58;--pale:#EEF8F5;--line:#D8F0E8;--ink:#142929;--sub:#354F53;--muted:#667D83;--bad:#C2410C;--badpale:#FFF1EA}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,calc(1.1vw + 12.6px),24px)}
+body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;word-break:keep-all;overflow-wrap:break-word;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:.8rem;padding:.7rem 1.2rem;background:#fff;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:1rem;font-weight:900}
+.dots{display:flex;gap:.35rem;margin-left:auto}
+.dots i{width:.75rem;height:.75rem;border-radius:50%;background:var(--line)}
+.dots i.now{background:var(--sub)}.dots i.ok{background:var(--accent)}.dots i.no{background:var(--bad)}
+.score{font-size:.8rem;font-weight:700;color:var(--deep);background:var(--pale);border-radius:99px;padding:.15rem .7rem}
+main{flex:1;width:100%;max-width:46rem;margin:0 auto;padding:1rem 1.2rem 1.2rem;display:flex;flex-direction:column}
+.qn{margin:0 0 .3rem;font-size:.8rem;font-weight:700;color:var(--accent)}
+.q{margin:0 0 .9rem;font-size:1.08rem;font-weight:700;line-height:1.45}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.opt{display:flex;align-items:center;gap:.6rem;text-align:left;font-size:.95rem;line-height:1.35;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:.8rem;padding:.6rem .8rem;transition:border-color .15s,background .15s}
+.opt b{flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--pale);color:var(--deep);font-size:.8rem}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--accent);background:#DFF5EC}.opt.ok b{background:var(--accent);color:#fff}
+.opt.no{border-color:var(--bad);background:var(--badpale)}.opt.no b{background:var(--bad);color:#fff}
+.fb{margin-top:.8rem;border-radius:.8rem;padding:.65rem .9rem;font-size:.88rem;line-height:1.5;background:#fff;border-left:.3rem solid var(--accent)}
+.fb.no{border-left-color:var(--bad)}
+.fb strong{display:block;font-size:.92rem;margin-bottom:.1rem}
+.fb.ok strong{color:var(--deep)}.fb.no strong{color:var(--bad)}
+.row{display:flex;justify-content:flex-end;gap:.6rem;margin-top:auto;padding-top:.8rem}
+.btn{font-weight:700;font-size:.9rem;color:#fff;background:var(--accent);border:0;border-radius:.7rem;padding:.55rem 1.3rem}
+.btn:hover{background:var(--deep)}
+.btn.ghost{color:var(--deep);background:#fff;border:2px solid var(--line)}
+.end{text-align:center;margin:auto 0}
+.end .big{font-size:3.2rem;font-weight:900;color:var(--accent);margin:.2rem 0}
+.end p{margin:.3rem 0;color:var(--sub)}
+.end .row{justify-content:center;margin-top:1rem}
+.wrong{list-style:none;padding:0;margin:.8rem auto 0;max-width:34rem;text-align:left;font-size:.85rem;color:var(--sub)}
+.wrong li{background:#fff;border-radius:.6rem;padding:.45rem .7rem;margin:.35rem 0}
+footer{font-size:.65rem;color:var(--muted);text-align:center;padding:.4rem 1rem .6rem}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>전류와 전압 확인 퀴즈</h1><span class="score" id="score">0점</span><div class="dots" id="dots"></div></header>
+<main id="app"></main>
+<footer>강의용 예시 웹앱입니다. 문항과 해설은 수업에 쓰기 전에 교사가 검토해 주세요.</footer>
+<script>
+/* 문항: 학생들이 자주 갖는 오개념을 오답 선지에 담음 */
+const QUIZ = [
+  {q:'전지와 전구 1개로 만든 회로에서, 전구에 들어가기 전 전류의 세기가 0.3 A였습니다. 전구를 지나 나온 뒤 전류의 세기는?',
+   o:['0 A','0.3 A보다 작다','0.3 A로 같다','0.3 A보다 크다'], a:2,
+   e:'전류는 전구를 지나면서 소모되지 않습니다. 한 줄로 이어진 회로에서는 어느 지점이든 전류의 세기가 같습니다. 전구에서 쓰이는 것은 전기 에너지입니다.'},
+  {q:'전지 1개에 같은 전구 2개를 직렬로 연결하면, 전구 1개만 연결했을 때보다 전구 하나의 밝기는?',
+   o:['더 밝아진다','더 어두워진다','변하지 않는다','한 개만 켜진다'], a:1,
+   e:'직렬로 연결하면 전체 저항이 커져 회로에 흐르는 전류가 작아집니다. 그래서 각 전구는 더 어두워집니다.'},
+  {q:'전구에 걸리는 전압을 재려고 합니다. 전압계는 어떻게 연결해야 할까요?',
+   o:['전구와 직렬로','전구와 병렬로','전지의 (+)극에만','아무렇게나 연결해도 된다'], a:1,
+   e:'전압계는 측정하려는 부분의 양 끝에 병렬로 연결합니다. 전류계는 회로에 직렬로 연결합니다.'},
+  {q:'저항이 일정한 회로에서 전압을 2배로 높이면, 회로에 흐르는 전류는?',
+   o:['절반이 된다','변하지 않는다','2배가 된다','4배가 된다'], a:2,
+   e:'저항이 일정할 때 전류의 세기는 전압에 비례합니다(옴의 법칙, I = V / R). 전압이 2배가 되면 전류도 2배가 됩니다.'},
+  {q:'전류가 흐르는 전선 속에서 전자는 어느 쪽으로 이동할까요?',
+   o:['전지의 (+)극 쪽에서 (−)극 쪽으로','전지의 (−)극 쪽에서 (+)극 쪽으로','양쪽 극에서 전구 쪽으로','전자는 움직이지 않는다'], a:1,
+   e:'전류의 방향은 (+)극에서 (−)극으로 정해 두었지만, 실제로 전자는 반대 방향인 (−)극에서 (+)극 쪽으로 이동합니다.'}
+];
+const app = document.getElementById('app'), dots = document.getElementById('dots'), scoreEl = document.getElementById('score');
+let idx = 0, score = 0, result = [];
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function drawDots(){
+  dots.innerHTML = QUIZ.map((_, i) => `<i class="${result[i] === true ? 'ok' : result[i] === false ? 'no' : i === idx ? 'now' : ''}"></i>`).join('');
+  scoreEl.textContent = score + '점';
+}
+function show(){
+  const it = QUIZ[idx];
+  app.innerHTML = `<p class="qn">문항 ${idx + 1} / ${QUIZ.length}</p><p class="q">${esc(it.q)}</p>
+    <div class="opts">${it.o.map((t, i) => `<button class="opt" data-i="${i}"><b>${i + 1}</b><span>${esc(t)}</span></button>`).join('')}</div>
+    <div id="fb"></div><div class="row" id="row"></div>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
+  drawDots();
+}
+function pick(i){
+  const it = QUIZ[idx], ok = i === it.a, bs = app.querySelectorAll('.opt');
+  bs.forEach(b => b.disabled = true);
+  bs[it.a].classList.add('ok'); if (!ok) bs[i].classList.add('no');
+  result[idx] = ok; if (ok) score++;
+  document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><strong>${ok ? '정답입니다!' : '아쉬워요. 정답은 ' + (it.a + 1) + '번'}</strong>${esc(it.e)}</div>`;
+  const last = idx === QUIZ.length - 1, nb = document.createElement('button');
+  nb.className = 'btn'; nb.textContent = last ? '결과 보기' : '다음 문항';
+  nb.onclick = () => { if (last) end(); else { idx++; show(); } };
+  document.getElementById('row').appendChild(nb); nb.focus({preventScroll:true});
+  drawDots();
+}
+function end(){
+  const wrong = QUIZ.map((q, i) => result[i] ? '' : `<li><b>${i + 1}번</b> ${esc(q.q)}</li>`).join('');
+  app.innerHTML = `<div class="end"><p>모든 문항을 풀었어요</p><p class="big">${score} / ${QUIZ.length}</p>
+    <p>${score === QUIZ.length ? '모두 맞혔어요!' : '틀린 문항의 해설을 다시 읽어 보세요.'}</p>
+    ${wrong ? '<ul class="wrong">' + wrong + '</ul>' : ''}
+    <div class="row"><button class="btn" id="again">다시 풀기</button></div></div>`;
+  document.getElementById('again').onclick = () => { idx = 0; score = 0; result = []; show(); };
+  idx = QUIZ.length; drawDots();
+}
+show();
+/* 강의 슬라이드 안에 넣었을 때: 넘김 키는 슬라이드로 보냄 */
+if (window.parent !== window) addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select')) return;
+  if (['PageDown','PageUp','ArrowRight','ArrowLeft','Home','End','g','G','ㅎ'].includes(e.key)) { e.preventDefault(); parent.postMessage({deckKey: e.key}, '*'); }
+});
+</script>
+</body>
+</html>
