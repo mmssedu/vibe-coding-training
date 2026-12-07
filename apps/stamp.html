@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>칭찬 도장판 · 예시 웹앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--accent:#0E9F6E;--deep:#0B7F58;--pale:#EEF8F5;--line:#D8F0E8;--ink:#142929;--sub:#354F53;--muted:#667D83;--bad:#C2410C;--badpale:#FFF1EA;--gold:#D99A00}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,calc(1.1vw + 12.6px),24px)}
+body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;word-break:keep-all;overflow-wrap:break-word;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+.banner{margin:0;font-size:.62rem;color:#7A4B00;background:#FFF3C4;text-align:center;padding:.25rem .8rem}
+header.top{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem 0}
+header.top h1{margin:0;font-size:.95rem;font-weight:900}
+header.top .sub{font-size:.68rem;color:var(--muted)}
+main{flex:1;display:grid;gap:.7rem;padding:.55rem .9rem .7rem;min-height:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.6rem .75rem;min-width:0;min-height:0;display:flex;flex-direction:column}
+.card h2{margin:0 0 .4rem;font-size:.78rem;font-weight:900;color:var(--deep)}
+.btn{font-weight:700;font-size:.74rem;color:#fff;background:var(--accent);border:0;border-radius:.55rem;padding:.35rem .9rem}
+.btn:hover{background:var(--deep)}.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{color:var(--deep);background:#fff;border:2px solid var(--line)}
+select,input[type=number],input[type=text],textarea{font-size:.74rem;color:var(--ink);border:2px solid var(--line);border-radius:.45rem;padding:.2rem .4rem;background:#fff}
+label.f{display:flex;flex-direction:column;gap:.15rem;font-size:.66rem;font-weight:700;color:var(--sub)}
+.msg{font-size:.68rem;line-height:1.45;color:var(--sub);min-height:1.4em;margin:.35rem 0 0}
+.msg.ok{color:var(--deep);font-weight:700}.msg.no{color:var(--bad);font-weight:700}
+[hidden]{display:none!important}
+
+main{grid-template-columns:13rem 1fr}
+.kids{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;flex:1;grid-auto-rows:1fr}
+.kid{border:2px solid var(--line);background:#fff;border-radius:.55rem;font-size:.64rem;font-weight:700;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;padding:.1rem}
+.kid small{font-size:.6rem;color:var(--gold);font-weight:900}
+.kid[aria-pressed=true]{border-color:var(--accent);background:#DFF5EC;color:var(--ink)}
+.bh{display:flex;align-items:baseline;gap:.5rem;margin:0 0 .4rem}.bh b{font-size:.9rem}.bh span{font-size:.66rem;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin:0 0 .5rem}
+.st{aspect-ratio:1;max-height:3.6rem;justify-self:center;width:100%;max-width:3.6rem;border-radius:50%;border:2px dashed #E9D9A6;display:grid;place-items:center;font-size:.6rem;font-weight:900;color:#fff;background:#FFFCF0}
+.st.on{border:0;background:radial-gradient(circle at 35% 30%,#F5C543,#D99A00);box-shadow:0 2px 0 #B37F00 inset;transform:rotate(-8deg)}
+.st.new{animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:scale(1.8) rotate(-8deg);opacity:0}100%{transform:rotate(-8deg);opacity:1}}
+.why{display:flex;flex-wrap:wrap;gap:.3rem;margin:0 0 .45rem}
+.why button{font-size:.66rem;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--sub);border-radius:99px;padding:.1rem .6rem}
+.why button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+.act{display:flex;gap:.5rem;align-items:center}
+.log{margin:.4rem 0 0;padding:0;list-style:none;font-size:.62rem;color:var(--muted);line-height:1.6;overflow:hidden;flex:1;min-height:0}
+@media(prefers-reduced-motion:reduce){.st.new{animation:none}}
+@media(max-width:640px){main{grid-template-columns:1fr}.kids{grid-template-columns:repeat(4,1fr)}}
+
+</style>
+</head>
+<body>
+<p class="banner">연습 화면: 브라우저 안에서만 동작하고 저장되지 않습니다. 실제로는 Google Sheets에 저장하도록 만듭니다.</p>
+<header class="top"><h1>칭찬 도장판</h1><span class="sub">학생을 고르고 칭찬 이유를 눌러 도장을 찍어요 · 10개면 완성</span></header>
+<main>
+  <section class="card"><h2>우리 반</h2><div class="kids" id="kids"></div></section>
+  <section class="card"><div class="bh"><b id="who"></b><span id="cnt"></span></div><div class="board" id="board"></div>
+    <div class="why" id="why"></div><div class="act"><button class="btn" id="go">도장 찍기</button><button class="btn ghost" id="undo">하나 지우기</button><span class="msg" id="msg" role="status"></span></div>
+    <ul class="log" id="log"></ul></section>
+</main>
+<script>
+const NAMES=Array.from({length:8},(_,i)=>'가상학생'+String(i+1).padStart(2,'0')),WHY=['발표','친구 도움','정리 정돈','협력','끝까지 노력'];
+/* 도장 시트 흉내: [시각, 이름, 이유] */
+const log=[['09:05','가상학생01','발표'],['09:40','가상학생01','협력'],['10:12','가상학생03','친구 도움'],['11:03','가상학생05','끝까지 노력'],['11:20','가상학생01','정리 정돈']];
+let who=NAMES[0],why=WHY[0],fresh=false;const $=id=>document.getElementById(id);
+const count=n=>log.filter(r=>r[1]===n).length;
+function draw(){
+  $('kids').innerHTML=NAMES.map(n=>`<button class="kid" aria-pressed="${n===who}">${n}<small>★ ${count(n)%10}${count(n)>=10?' (+'+Math.floor(count(n)/10)+'판)':''}</small></button>`).join('');
+  $('kids').querySelectorAll('.kid').forEach((b,i)=>b.onclick=()=>{who=NAMES[i];$('msg').textContent='';draw()});
+  const c=count(who),k=c%10||(c?10:0);$('who').textContent=who;$('cnt').textContent=`도장 ${k}/10${c>=10?` · 완성한 판 ${Math.floor((c-1)/10)}`:''}`;
+  $('board').innerHTML=Array.from({length:10},(_,i)=>`<div class="st${i<k?' on':''}${fresh&&i===k-1?' new':''}">${i<k?'참 잘했어요':''}</div>`).join('');
+  $('why').innerHTML=WHY.map(w=>`<button aria-pressed="${w===why}">${w}</button>`).join('');
+  $('why').querySelectorAll('button').forEach(b=>b.onclick=()=>{why=b.textContent;draw()});
+  $('log').innerHTML=log.slice(-4).reverse().map(r=>`<li>${r[0]} · ${r[1]} · ${r[2]}</li>`).join('');fresh=false}
+$('go').onclick=()=>{const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  log.push([t,who,why]);fresh=true;const c=count(who);$('msg').textContent=c%10===0?'🎉 도장판 완성!':'';$('msg').className='msg ok';draw()};
+$('undo').onclick=()=>{for(let i=log.length-1;i>=0;i--)if(log[i][1]===who){log.splice(i,1);break}$('msg').textContent='';draw()};
+draw();
+/* 강의 슬라이드 안에 넣었을 때: 넘김 키는 슬라이드로 보냄 */
+if (window.parent !== window) addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (['PageDown','PageUp','ArrowRight','ArrowLeft','Home','End','g','G','ㅎ'].includes(e.key)) { e.preventDefault(); parent.postMessage({deckKey: e.key}, '*'); }
+});
+</script>
+</body>
+</html>

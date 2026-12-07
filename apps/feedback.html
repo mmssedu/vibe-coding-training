@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피드백 제공 · 예시 웹앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--accent:#0E9F6E;--deep:#0B7F58;--pale:#EEF8F5;--line:#D8F0E8;--ink:#142929;--sub:#354F53;--muted:#667D83;--bad:#C2410C;--badpale:#FFF1EA;--gold:#D99A00}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,calc(1.1vw + 12.6px),24px)}
+body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;word-break:keep-all;overflow-wrap:break-word;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+.banner{margin:0;font-size:.62rem;color:#7A4B00;background:#FFF3C4;text-align:center;padding:.25rem .8rem}
+header.top{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem 0}
+header.top h1{margin:0;font-size:.95rem;font-weight:900}
+header.top .sub{font-size:.68rem;color:var(--muted)}
+main{flex:1;display:grid;gap:.7rem;padding:.55rem .9rem .7rem;min-height:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.6rem .75rem;min-width:0;min-height:0;display:flex;flex-direction:column}
+.card h2{margin:0 0 .4rem;font-size:.78rem;font-weight:900;color:var(--deep)}
+.btn{font-weight:700;font-size:.74rem;color:#fff;background:var(--accent);border:0;border-radius:.55rem;padding:.35rem .9rem}
+.btn:hover{background:var(--deep)}.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{color:var(--deep);background:#fff;border:2px solid var(--line)}
+select,input[type=number],input[type=text],textarea{font-size:.74rem;color:var(--ink);border:2px solid var(--line);border-radius:.45rem;padding:.2rem .4rem;background:#fff}
+label.f{display:flex;flex-direction:column;gap:.15rem;font-size:.66rem;font-weight:700;color:var(--sub)}
+.msg{font-size:.68rem;line-height:1.45;color:var(--sub);min-height:1.4em;margin:.35rem 0 0}
+.msg.ok{color:var(--deep);font-weight:700}.msg.no{color:var(--bad);font-weight:700}
+[hidden]{display:none!important}
+
+.tabs{display:flex;gap:.3rem;margin-left:auto}
+.tabs button{font-size:.68rem;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--sub);border-radius:99px;padding:.1rem .7rem}
+.tabs button[aria-selected=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+main.t{grid-template-columns:12rem 1fr}
+.list{display:flex;flex-direction:column;gap:.25rem;overflow:auto;flex:1;min-height:0}
+.stu{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--line);background:#fff;border-radius:.5rem;padding:.15rem .5rem;font-size:.66rem;font-weight:700;color:var(--sub)}
+.stu small{font-size:.58rem;font-weight:700;color:var(--muted)}.stu small.ok{color:var(--deep)}
+.stu[aria-pressed=true]{border-color:var(--accent);background:#DFF5EC;color:var(--ink)}
+.task{margin:0 0 .35rem;font-size:.66rem;color:var(--muted)}
+.lvl{display:flex;gap:.3rem;margin:0 0 .4rem}
+.lvl button,.chips button{font-size:.64rem;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--sub);border-radius:99px;padding:.08rem .6rem}
+.lvl button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:.25rem;margin:0 0 .4rem}
+.chips button:hover{border-color:var(--accent)}
+textarea{flex:1;min-height:3.2rem;resize:none;line-height:1.45}
+.act{display:flex;gap:.5rem;align-items:center;margin-top:.4rem}
+main.s{grid-template-columns:1fr;max-width:34rem;width:100%;margin:0 auto}
+.who{display:flex;gap:.5rem;align-items:center;font-size:.7rem;font-weight:700;color:var(--sub);margin:0 0 .5rem}
+.fbk{border:2px solid var(--line);border-radius:.7rem;padding:.6rem .8rem;background:#FBFEFD}
+.fbk .lv{display:inline-block;font-size:.66rem;font-weight:900;color:#fff;background:var(--accent);border-radius:99px;padding:.05rem .6rem}
+.fbk p{margin:.45rem 0 0;font-size:.76rem;line-height:1.6}
+.fbk small{display:block;margin-top:.4rem;font-size:.6rem;color:var(--muted)}
+.note{margin-top:auto;font-size:.6rem;color:var(--muted);line-height:1.5}
+@media(max-width:640px){main.t{grid-template-columns:1fr}.list{max-height:9rem}}
+
+</style>
+</head>
+<body>
+<p class="banner">연습 화면: 브라우저 안에서만 동작하고 저장되지 않습니다. 실제로는 Google Sheets에 저장하도록 만듭니다.</p>
+<header class="top"><h1>탐구 보고서 피드백</h1><div class="tabs" role="tablist"><button role="tab" data-v="t" aria-selected="true">교사 화면</button><button role="tab" data-v="s" aria-selected="false">학생 화면</button></div></header>
+<main class="t" id="tv">
+  <section class="card"><h2>학생</h2><div class="list" id="list"></div></section>
+  <section class="card"><h2 id="th"></h2><p class="task">과제: 전류와 전압 탐구 보고서 · 성취 수준과 한두 문장 피드백</p>
+    <div class="lvl" id="lvl"></div><div class="chips" id="chips"></div>
+    <textarea id="txt" aria-label="피드백 내용" placeholder="칩을 누르거나 직접 써 주세요"></textarea>
+    <div class="act"><button class="btn" id="save">저장</button><button class="btn ghost" id="clr">지우기</button><span class="msg" id="msg" role="status"></span></div></section>
+</main>
+<main class="s" id="sv" hidden>
+  <section class="card"><div class="who">이름<select id="me"></select></div><div id="mine"></div>
+    <p class="note">연습 화면이라 이름만 고르면 보입니다. 실제로는 학교 계정 로그인이나 개인 확인 코드로 본인 피드백만 보이게 만듭니다.</p></section>
+</main>
+<script>
+const NAMES=Array.from({length:8},(_,i)=>'가상학생'+String(i+1).padStart(2,'0')),LV=['잘함','보통','노력 필요'];
+const CH=['가설이 분명해요.','그래프 축과 단위가 정확해요.','결론에 측정값을 근거로 더해 보세요.','변인 통제를 다시 확인해 보세요.','오차가 생긴 까닭을 적어 보세요.'];
+/* 피드백 시트 흉내: 이름 → [수준, 내용, 시각] */
+const fb={'가상학생01':['잘함','가설이 분명해요. 그래프 축과 단위가 정확해요.','어제 15:20'],'가상학생02':['보통','결론에 측정값을 근거로 더해 보세요.','어제 15:24']};
+let who=NAMES[2],lv=LV[1];const $=id=>document.getElementById(id);
+$('me').innerHTML=NAMES.map(n=>`<option>${n}</option>`).join('');
+function drawT(){
+  $('list').innerHTML=NAMES.map(n=>`<button class="stu" aria-pressed="${n===who}">${n}<small class="${fb[n]?'ok':''}">${fb[n]?'작성함':'미작성'}</small></button>`).join('');
+  $('list').querySelectorAll('.stu').forEach((b,i)=>b.onclick=()=>{who=NAMES[i];const f=fb[who];lv=f?f[0]:LV[1];$('txt').value=f?f[1]:'';$('msg').textContent='';drawT()});
+  $('th').textContent=who+' 피드백';
+  $('lvl').innerHTML=LV.map(l=>`<button aria-pressed="${l===lv}">${l}</button>`).join('');
+  $('lvl').querySelectorAll('button').forEach(b=>b.onclick=()=>{lv=b.textContent;drawT()});
+  $('chips').innerHTML=CH.map(c=>`<button>+ ${c}</button>`).join('');
+  $('chips').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const t=$('txt');t.value=(t.value.trim()+' '+CH[i]).trim()})}
+function drawS(){const f=fb[$('me').value];
+  $('mine').innerHTML=f?`<div class="fbk"><span class="lv">${f[0]}</span><p></p><small>선생님이 ${f[2]}에 남긴 피드백</small></div>`:'<p class="msg">아직 받은 피드백이 없어요.</p>';
+  if(f)$('mine').querySelector('p').textContent=f[1]}
+$('save').onclick=()=>{const t=$('txt').value.trim();if(!t){$('msg').textContent='내용을 적어 주세요.';$('msg').className='msg no';return}
+  const d=new Date();fb[who]=[lv,t,'오늘 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')];
+  $('msg').textContent='저장했어요. 학생 화면에서 확인해 보세요.';$('msg').className='msg ok';$('me').value=who;drawT()};
+$('clr').onclick=()=>{$('txt').value=''};
+$('me').onchange=drawS;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const s=b.dataset.v==='s';
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('tv').hidden=s;$('sv').hidden=!s;if(s)drawS()});
+drawT();
+/* 강의 슬라이드 안에 넣었을 때: 넘김 키는 슬라이드로 보냄 */
+if (window.parent !== window) addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (['PageDown','PageUp','ArrowRight','ArrowLeft','Home','End','g','G','ㅎ'].includes(e.key)) { e.preventDefault(); parent.postMessage({deckKey: e.key}, '*'); }
+});
+</script>
+</body>
+</html>

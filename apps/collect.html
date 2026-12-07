@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학급별 자료 취합 · 예시 웹앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--accent:#0E9F6E;--deep:#0B7F58;--pale:#EEF8F5;--line:#D8F0E8;--ink:#142929;--sub:#354F53;--muted:#667D83;--bad:#C2410C;--badpale:#FFF1EA;--gold:#D99A00}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,calc(1.1vw + 12.6px),24px)}
+body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;word-break:keep-all;overflow-wrap:break-word;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+.banner{margin:0;font-size:.62rem;color:#7A4B00;background:#FFF3C4;text-align:center;padding:.25rem .8rem}
+header.top{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem 0}
+header.top h1{margin:0;font-size:.95rem;font-weight:900}
+header.top .sub{font-size:.68rem;color:var(--muted)}
+main{flex:1;display:grid;gap:.7rem;padding:.55rem .9rem .7rem;min-height:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.6rem .75rem;min-width:0;min-height:0;display:flex;flex-direction:column}
+.card h2{margin:0 0 .4rem;font-size:.78rem;font-weight:900;color:var(--deep)}
+.btn{font-weight:700;font-size:.74rem;color:#fff;background:var(--accent);border:0;border-radius:.55rem;padding:.35rem .9rem}
+.btn:hover{background:var(--deep)}.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{color:var(--deep);background:#fff;border:2px solid var(--line)}
+select,input[type=number],input[type=text],textarea{font-size:.74rem;color:var(--ink);border:2px solid var(--line);border-radius:.45rem;padding:.2rem .4rem;background:#fff}
+label.f{display:flex;flex-direction:column;gap:.15rem;font-size:.66rem;font-weight:700;color:var(--sub)}
+.msg{font-size:.68rem;line-height:1.45;color:var(--sub);min-height:1.4em;margin:.35rem 0 0}
+.msg.ok{color:var(--deep);font-weight:700}.msg.no{color:var(--bad);font-weight:700}
+[hidden]{display:none!important}
+
+main{grid-template-columns:14rem 1fr}
+.form{gap:.45rem}
+.task{margin:0;font-size:.78rem;font-weight:900;line-height:1.35}
+.due{margin:0;font-size:.64rem;color:var(--muted)}
+.sum{display:flex;gap:.5rem;margin:0 0 .45rem;flex-wrap:wrap;align-items:center}
+.pill{font-size:.68rem;font-weight:700;border-radius:99px;padding:.1rem .6rem;background:var(--pale);color:var(--deep)}
+.pill.no{background:var(--badpale);color:var(--bad)}
+.sum .btn{margin-left:auto;font-size:.64rem;padding:.2rem .7rem}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:.35rem}
+.cl{border:2px solid var(--line);border-radius:.55rem;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.05rem;background:#fff}
+.cl b{font-size:.8rem}.cl span{font-size:.62rem;color:var(--muted)}
+.cl.ok{border-color:var(--accent);background:#DFF5EC}.cl.ok span{color:var(--deep);font-weight:700}
+.cl.miss{border-color:#F3D9C9;background:#FFF6F0}.cl.miss span{color:var(--bad);font-weight:700}
+.cl.new{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.85)}100%{transform:none}}
+.bar{height:.5rem;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 .45rem}.bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+@media(prefers-reduced-motion:reduce){.cl.new{animation:none}.bar i{transition:none}}
+@media(max-width:640px){main{grid-template-columns:1fr}.grid{min-height:16rem}}
+
+</style>
+</head>
+<body>
+<p class="banner">연습 화면: 브라우저 안에서만 동작하고 저장되지 않습니다. 실제로는 Google Sheets에 저장하도록 만듭니다.</p>
+<header class="top"><h1>학급별 자료 취합</h1><span class="sub">담임이 학급을 고르고 숫자를 내면, 현황판이 바로 바뀝니다</span></header>
+<main>
+  <section class="card form"><h2>제출하기 (담임 화면)</h2><p class="task">현장체험학습 참가 인원</p><p class="due">마감: 금요일 · 학급당 한 번 제출, 다시 내면 고쳐집니다</p>
+    <label class="f">학급<select id="cls"></select></label>
+    <label class="f">참가 인원<input type="number" id="num" min="0" max="35" value="24"></label>
+    <button class="btn" id="send">제출하기</button><p class="msg" id="msg" role="status"></p></section>
+  <section class="card"><h2>취합 현황 (담당자 화면)</h2>
+    <div class="sum"><span class="pill" id="done"></span><span class="pill no" id="miss"></span><span class="pill" id="tot"></span><button class="btn ghost" id="only" aria-pressed="false">미제출만 보기</button></div>
+    <div class="bar"><i id="pg"></i></div><div class="grid" id="grid"></div></section>
+</main>
+<script>
+const CLS=[];for(let g=1;g<=3;g++)for(let c=1;c<=4;c++)CLS.push(g+'-'+c);
+/* 취합 시트 흉내: 학급 → 인원 */
+const got={'1-1':27,'1-3':25,'2-2':28,'2-4':26,'3-1':24,'3-3':27};
+let only=false,fresh=null;const $=id=>document.getElementById(id);
+$('cls').innerHTML=CLS.map(c=>`<option>${c}</option>`).join('');$('cls').value='1-2';
+function draw(){const n=Object.keys(got).length,sum=Object.values(got).reduce((a,b)=>a+b,0);
+  $('done').textContent=`제출 ${n}/${CLS.length}`;$('miss').textContent=`미제출 ${CLS.length-n}`;$('tot').textContent=`합계 ${sum}명`;$('pg').style.width=(n/CLS.length*100)+'%';
+  $('only').setAttribute('aria-pressed',only);$('only').textContent=only?'전체 보기':'미제출만 보기';
+  $('grid').innerHTML=CLS.filter(c=>!only||!(c in got)).map(c=>c in got?`<div class="cl ok${c===fresh?' new':''}"><b>${c}</b><span>${got[c]}명</span></div>`:`<div class="cl miss"><b>${c}</b><span>미제출</span></div>`).join('')||'<p class="msg ok">모든 학급이 제출했어요!</p>';fresh=null}
+$('send').onclick=()=>{const c=$('cls').value,v=parseInt($('num').value,10);
+  if(!Number.isFinite(v)||v<0||v>35){$('msg').textContent='인원은 0~35 사이 숫자로 적어 주세요.';$('msg').className='msg no';return}
+  const re=c in got;got[c]=v;fresh=c;$('msg').textContent=`${c}반 ${v}명 ${re?'수정':'제출'} 완료`;$('msg').className='msg ok';
+  const next=CLS.find(x=>!(x in got));if(next)$('cls').value=next;draw()};
+$('only').onclick=()=>{only=!only;draw()};
+draw();
+/* 강의 슬라이드 안에 넣었을 때: 넘김 키는 슬라이드로 보냄 */
+if (window.parent !== window) addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (['PageDown','PageUp','ArrowRight','ArrowLeft','Home','End','g','G','ㅎ'].includes(e.key)) { e.preventDefault(); parent.postMessage({deckKey: e.key}, '*'); }
+});
+</script>
+</body>
+</html>
