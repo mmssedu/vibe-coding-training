@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성안중 아이스브레이킹 · 퀴즈 & 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--accent:#0E9F6E;--deep:#0B7F58;--pale:#EEF8F5;--line:#D8F0E8;--ink:#142929;--sub:#354F53;--muted:#667D83;--bad:#C2410C;--badpale:#FFF1EA;--gold:#D99A00}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,calc(.9vw + 11px),22px)}
+body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;word-break:keep-all;overflow-wrap:break-word;display:flex;flex-direction:column}
+button,input{font:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:.6rem;padding:.7rem 1.2rem;background:#fff;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:1.05rem;font-weight:900;cursor:pointer}
+header h1 em{font-style:normal;color:var(--accent)}
+.badge{margin-left:auto;font-size:.66rem;font-weight:700;border-radius:99px;padding:.2rem .7rem;background:#FFF3C4;color:#7A4B00}
+.badge.on{background:#DFF5EC;color:var(--deep)}
+main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:1.2rem 1rem 2rem}
+.btn{font-weight:700;font-size:.9rem;color:#fff;background:var(--accent);border:0;border-radius:.7rem;padding:.6rem 1.3rem}
+.btn:hover{background:var(--deep)}.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{color:var(--deep);background:#fff;border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+/* 메인 */
+.hero{text-align:center;margin:1rem 0 1.4rem}
+.hero h2{font-size:2rem;font-weight:900;margin:0 0 .3rem}
+.hero p{margin:0;color:var(--sub)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;background:#fff;border:2px solid var(--line);border-radius:1.1rem;padding:1.3rem 1.4rem;transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-3px);border-color:var(--accent)}
+.mode .ic{font-size:2.4rem;line-height:1}
+.mode b{font-size:1.4rem;font-weight:900}
+.mode span{font-size:.8rem;color:var(--sub);line-height:1.5}
+.homefoot{display:flex;justify-content:center;margin-top:1.2rem}
+/* 상단 점수 막대 */
+.hud{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem;font-weight:700;color:var(--sub);font-size:.85rem}
+.hud .sc{margin-left:auto;font-size:1.1rem;color:var(--ink)}
+.hud .sc b{color:var(--accent);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.timer{height:.55rem;background:#fff;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:1rem}
+.timer i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:transform .1s linear}
+.timer.low i{background:var(--bad)}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1.3rem 1.4rem}
+.qtype{display:inline-block;font-size:.7rem;font-weight:700;color:var(--deep);background:var(--pale);border-radius:99px;padding:.15rem .7rem;margin-bottom:.5rem}
+.q{font-size:1.5rem;font-weight:900;margin:0 0 1rem;line-height:1.4}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.choice{display:flex;align-items:center;gap:.7rem;text-align:left;font-size:1rem;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:.8rem;padding:.7rem .9rem}
+.choice i{font-style:normal;flex:none;display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--pale);color:var(--deep);font-weight:900}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice.ok{border-color:var(--accent);background:#DFF5EC}.choice.ok i{background:var(--accent);color:#fff}
+.choice.no{border-color:var(--bad);background:var(--badpale)}.choice.no i{background:var(--bad);color:#fff}
+.choice:disabled{cursor:default}
+.short{display:flex;gap:.6rem}
+.short input{flex:1;min-width:0;font-size:1.1rem;border:2px solid var(--line);border-radius:.7rem;padding:.55rem .8rem}
+.short input:focus{outline:none;border-color:var(--accent)}
+.fb{min-height:2.6rem;margin:1rem 0 0;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.fb p{margin:0;font-weight:900;font-size:1.1rem}
+.fb .good{color:var(--deep)}.fb .bad{color:var(--bad)}
+.fb .btn{margin-left:auto}
+/* 카드 뒤집기 */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;width:min(34rem,100%,calc(100vh - 12rem));margin:0 auto}
+.tile{aspect-ratio:1;perspective:600px;border:0;background:none;padding:0}
+.tile .in{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.tile.open .in,.tile.done .in{transform:rotateY(180deg)}
+.tile .f,.tile .b{position:absolute;inset:0;display:grid;place-items:center;border-radius:.8rem;backface-visibility:hidden}
+.tile .b{background:var(--accent);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 8px,transparent 8px 16px);border:3px solid #fff;box-shadow:0 2px 0 var(--deep)}
+.tile .b::after{content:'?';color:#fff;font-weight:900;font-size:1.6rem}
+.tile .f{background:#fff;border:2px solid var(--line);transform:rotateY(180deg);font-size:2.2rem}
+.tile.done .f{border-color:var(--accent);background:#DFF5EC}
+.tile.miss .f{border-color:var(--bad);background:var(--badpale)}
+.combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:2.6rem;font-weight:900;color:var(--gold);text-shadow:0 3px 0 #fff,0 0 18px rgba(217,154,0,.35);pointer-events:none;opacity:0}
+.combo.show{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.delta{font-size:.9rem;font-weight:900;margin-left:.3rem}
+.delta.up{color:var(--accent)}.delta.down{color:var(--bad)}
+/* 랭킹 */
+.tabs{display:flex;gap:.5rem;margin-bottom:.8rem}
+.tab{font-weight:700;font-size:.9rem;color:var(--sub);background:#fff;border:2px solid var(--line);border-radius:99px;padding:.35rem 1.1rem}
+.tab[aria-selected=true]{color:#fff;background:var(--accent);border-color:var(--accent)}
+table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
+.rk th{font-size:.72rem;color:var(--muted);font-weight:700;text-align:left;padding:.3rem .6rem;border-bottom:2px solid var(--line)}
+.rk td{padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+.rk td:first-child{width:3.2rem;font-weight:900;color:var(--muted)}
+.rk td.s{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.rk th.s{text-align:right}
+.rk tr.top td:first-child{color:var(--gold)}
+.rk tr.me td{background:#DFF5EC}
+.empty{color:var(--muted);text-align:center;padding:1.4rem 0;margin:0}
+.msg{font-size:.8rem;color:var(--muted);margin:.6rem 0 0;line-height:1.5}
+.msg.no{color:var(--bad);font-weight:700}
+/* 등록 창 */
+.dim{position:fixed;inset:0;background:rgba(20,41,41,.5);display:grid;place-items:center;padding:1rem;z-index:10}
+.dlg{width:min(30rem,100%);max-height:calc(100vh - 2rem);overflow:auto;background:#fff;border-radius:1.2rem;padding:1.3rem 1.4rem}
+.dlg h3{margin:0 0 .2rem;font-size:1.3rem;font-weight:900}
+.dlg .final{margin:0 0 .9rem;color:var(--sub)}
+.dlg .final b{font-size:1.6rem;color:var(--accent)}
+.dlg .nick{display:flex;gap:.5rem;margin-bottom:.4rem}
+.dlg .nick input{flex:1;min-width:0;font-size:1rem;border:2px solid var(--line);border-radius:.6rem;padding:.45rem .7rem}
+.dlg .nick input:focus{outline:none;border-color:var(--accent)}
+.dlg h4{margin:1rem 0 .3rem;font-size:.85rem;color:var(--deep)}
+.dlg .acts{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
+@media(max-width:640px){.pick,.choices{grid-template-columns:1fr}.hero h2{font-size:1.6rem}.q{font-size:1.25rem}.board{gap:.4rem}.tile .f{font-size:1.7rem}}
+@media(prefers-reduced-motion:reduce){.tile .in{transition:none}.combo.show{animation:none;opacity:1}.mode{transition:none}}
+</style>
+</head>
+<body>
+<header><h1 id="toHome" title="처음 화면으로">성안중 <em>아이스브레이킹</em></h1><span class="badge" id="badge">연습 모드</span></header>
+<main>
+
+<!-- 메인 -->
+<section id="vHome">
+  <div class="hero"><h2>몸풀기 한 판 할까요?</h2><p>퀴즈나 게임을 골라 점수를 올리고 랭킹에 이름을 올려 보세요.</p></div>
+  <div class="pick">
+    <button class="mode" id="goQuiz"><span class="ic">❓</span><b>성안중 퀴즈</b><span>객관식 · 주관식 문제. 맞히면 점수, 빨리 맞힐수록 더 많은 점수!</span></button>
+    <button class="mode" id="goGame"><span class="ic">🃏</span><b>카드 뒤집기</b><span>같은 그림 두 장을 찾으세요. 연속으로 맞히면 콤보 보너스!</span></button>
+  </div>
+  <div class="homefoot"><button class="btn ghost" id="goRank">🏆 랭킹 보기</button></div>
+</section>
+
+<!-- 퀴즈 -->
+<section id="vQuiz" hidden>
+  <div class="hud"><span id="qNum"></span><span class="sc">점수 <b id="qScore">0</b><span class="delta" id="qDelta"></span></span></div>
+  <div class="timer" id="qTimer"><i id="qBar"></i></div>
+  <div class="card">
+    <span class="qtype" id="qType"></span>
+    <p class="q" id="qText"></p>
+    <div class="choices" id="qChoices"></div>
+    <form class="short" id="qShort" hidden><input id="qInput" autocomplete="off" placeholder="정답을 입력하세요" aria-label="정답 입력"><button class="btn">제출</button></form>
+    <div class="fb"><p id="qFb"></p><button class="btn" id="qNext" hidden>다음 문제</button></div>
+  </div>
+</section>
+
+<!-- 게임 -->
+<section id="vGame" hidden>
+  <div class="hud"><span id="gInfo"></span><span class="sc">점수 <b id="gScore">0</b><span class="delta" id="gDelta"></span></span></div>
+  <div class="board" id="board"></div>
+  <p class="msg" style="text-align:center">맞히면 +100점, 콤보마다 +30점씩 더! 틀리면 −30점(0점 아래로는 내려가지 않아요).</p>
+</section>
+
+<!-- 랭킹 -->
+<section id="vRank" hidden>
+  <div class="row" style="margin-bottom:.8rem"><h2 style="margin:0;font-size:1.5rem;font-weight:900">🏆 전체 랭킹</h2><button class="btn ghost" id="rkHome" style="margin-left:auto">처음으로</button></div>
+  <div class="tabs" role="tablist"><button class="tab" role="tab" data-m="quiz" aria-selected="true">퀴즈 랭킹</button><button class="tab" role="tab" data-m="game" aria-selected="false">게임 랭킹</button></div>
+  <div class="card"><div id="rkAll"></div></div>
+  <p class="msg" id="rkMsg"></p>
+</section>
+
+</main>
+
+<div class="combo" id="combo" aria-live="polite"></div>
+
+<!-- 랭킹 등록 창 -->
+<div class="dim" id="dlg" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <h3 id="dTitle">끝! 랭킹에 등록할까요?</h3>
+    <p class="final" id="dFinal"></p>
+    <form class="nick" id="dForm"><input id="dName" maxlength="12" placeholder="닉네임 (12자 이내)" aria-label="닉네임" autocomplete="off"><button class="btn" id="dSave">등록</button></form>
+    <p class="msg" id="dMsg">실명 대신 닉네임을 써 주세요.</p>
+    <h4>현재 랭킹 TOP 5</h4>
+    <div id="dTop"></div>
+    <div class="acts"><button class="btn ghost" id="dAgain">한 번 더</button><button class="btn ghost" id="dRank">전체 랭킹</button><button class="btn ghost" id="dHome">처음으로</button></div>
+  </div>
+</div>
+
+<script type="module">
+/* =========================================================
+   1) Firebase 설정: Firebase 콘솔 → 프로젝트 설정 → 내 앱(웹)에서
+      firebaseConfig를 복사해 아래 null 자리에 붙여 넣습니다.
+      비워 두면 '연습 모드'(이 기기 브라우저에만 저장)로 동작합니다.
+   ========================================================= */
+const FIREBASE_CONFIG = null;
+/* 예시 모양
+const FIREBASE_CONFIG = {
+  apiKey: "…", authDomain: "…", projectId: "…",
+  storageBucket: "…", messagingSenderId: "…", appId: "…"
+};
+*/
+
+/* =========================================================
+   2) 퀴즈 문제: 여기만 고치면 됩니다.
+   - 객관식: type:'mc', choices(보기 5개), answer(정답 번호 1~5)
+   - 주관식: type:'short', answers(인정할 답 목록, 띄어쓰기·대소문자 무시)
+   ※ 학교 관련 사실은 학교 자료로 꼭 확인한 뒤 넣으세요.
+   ========================================================= */
+const QUIZ = [
+  { type: 'mc', q: '성안중 1회 신입생 입학년도는?', choices: ['1900년', '1950년', '2000년', '2020년', '2026년'], answer: 3 },
+  { type: 'mc', q: '성안중 교목은?', choices: ['사과나무', '향나무', '소나무', '은행나무', '단풍나무'], answer: 3 },
+  { type: 'short', q: '성안중 교목의 이름을 써 보세요. (힌트: ○나무)', answers: ['소나무'] },
+  { type: 'mc', q: '바이브 코딩에서 코드를 주로 작성하는 것은?', choices: ['교사', 'AI', '학생', '교장 선생님', '아무도 안 씀'], answer: 2 },
+  { type: 'short', q: '만든 웹앱을 인터넷에 올려 누구나 주소로 열 수 있게 하는 일을 두 글자로?', answers: ['배포'] },
+  { type: 'mc', q: '오늘 연수에서 HTML 파일을 무료로 웹에 올릴 때 쓰는 GitHub 기능은?', choices: ['GitHub Pages', 'GitHub Drive', 'GitHub Mail', 'GitHub Chat', 'GitHub Store'], answer: 1 },
+];
+const Q_TIME = 20;            // 문제당 제한 시간(초)
+const Q_BASE = 100;           // 정답 기본 점수
+const Q_SPEED = 100;          // 빠르기 보너스 최대 점수(남은 시간 비율만큼)
+
+/* 카드 뒤집기 설정 */
+const PICS = ['⚡', '🔬', '🧪', '🧲', '🌍', '🔭', '🧬', '💡'];   // 8쌍 = 16장
+const G_HIT = 100, G_COMBO = 30, G_MISS = 30;
+
+/* ---------------- 공통 ---------------- */
+const $ = id => document.getElementById(id);
+const views = ['vHome', 'vQuiz', 'vGame', 'vRank'];
+function show(v) { views.forEach(x => $(x).hidden = x !== v); scrollTo(0, 0); }
+function flash(el, n) { el.textContent = (n > 0 ? '+' : '') + n; el.className = 'delta ' + (n > 0 ? 'up' : 'down'); clearTimeout(el._t); el._t = setTimeout(() => el.textContent = '', 1200); }
+
+/* ---------------- 랭킹 저장소 ---------------- */
+const COL = { quiz: 'quizRanks', game: 'gameRanks' };
+const store = { online: false };
+if (FIREBASE_CONFIG) {
+  try {
+    const V = '10.12.2';
+    const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const db = fs.getFirestore(initializeApp(FIREBASE_CONFIG));
+    store.online = true;
+    store.add = (mode, name, score) => fs.addDoc(fs.collection(db, COL[mode]), { name, score, createdAt: fs.serverTimestamp() }).then(r => r.id);
+    store.list = async (mode, n) => {
+      const snap = await fs.getDocs(fs.query(fs.collection(db, COL[mode]), fs.orderBy('score', 'desc'), fs.limit(n)));
+      return snap.docs.map(d => ({ id: d.id, ...d.data(), t: d.data().createdAt?.toMillis?.() || 0 }));
+    };
+  } catch (e) { console.error(e); store.online = false; store.err = true; }
+}
+if (!store.online) {
+  const key = m => 'icebreak-' + m;
+  const read = m => { try { return JSON.parse(localStorage.getItem(key(m))) || []; } catch { return []; } };
+  store.add = async (mode, name, score) => { const a = read(mode); const id = Date.now() + '' + Math.random().toString(36).slice(2, 6); a.push({ id, name, score, t: Date.now() }); try { localStorage.setItem(key(mode), JSON.stringify(a)); } catch {} return id; };
+  store.list = async (mode, n) => read(mode).sort((a, b) => b.score - a.score || a.t - b.t).slice(0, n);
+}
+$('badge').textContent = store.online ? '온라인 랭킹' : (store.err ? '연결 실패 · 연습 모드' : '연습 모드 · 이 기기에만 저장');
+$('badge').classList.toggle('on', store.online);
+
+function rankTable(rows, meId) {
+  if (!rows.length) return '<p class="empty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>';
+  const medal = ['🥇', '🥈', '🥉'];
+  const t = document.createElement('table'); t.className = 'rk';
+  t.innerHTML = '<tr><th>순위</th><th>닉네임</th><th class="s">점수</th></tr>';
+  rows.forEach((r, i) => {
+    const tr = t.insertRow(); if (i < 3) tr.className = 'top'; if (r.id === meId) tr.classList.add('me');
+    tr.insertCell().textContent = medal[i] || (i + 1);
+    tr.insertCell().textContent = r.name;
+    const s = tr.insertCell(); s.className = 's'; s.textContent = r.score.toLocaleString('ko-KR');
+  });
+  return t.outerHTML;
+}
+
+/* ---------------- 퀴즈 ---------------- */
+let qi, qScore, qStart, qTick, qLocked;
+const norm = s => String(s).replace(/\s+/g, '').toLowerCase();
+function startQuiz() { qi = 0; qScore = 0; $('qScore').textContent = 0; show('vQuiz'); askQ(); }
+function askQ() {
+  const it = QUIZ[qi]; qLocked = false;
+  $('qNum').textContent = `문제 ${qi + 1} / ${QUIZ.length}`;
+  $('qType').textContent = it.type === 'mc' ? '객관식' : '주관식';
+  $('qText').textContent = it.q;
+  $('qFb').textContent = ''; $('qFb').className = ''; $('qNext').hidden = true;
+  const box = $('qChoices'); box.innerHTML = '';
+  $('qShort').hidden = it.type !== 'short'; box.hidden = it.type !== 'mc';
+  if (it.type === 'mc') it.choices.forEach((c, k) => {
+    const b = document.createElement('button'); b.className = 'choice'; b.innerHTML = `<i>${k + 1}</i><span></span>`; b.querySelector('span').textContent = c;
+    b.onclick = () => judge(k + 1 === it.answer, b); box.append(b);
+  });
+  else { $('qInput').value = ''; $('qInput').disabled = false; setTimeout(() => $('qInput').focus(), 50); }
+  qStart = performance.now(); clearInterval(qTick); qTick = setInterval(tickQ, 100); tickQ();
+}
+function left() { return Math.max(0, Q_TIME - (performance.now() - qStart) / 1000); }
+function tickQ() {
+  const l = left(); $('qBar').style.transform = `scaleX(${l / Q_TIME})`; $('qTimer').classList.toggle('low', l < 5);
+  if (l <= 0 && !qLocked) judge(false, null, true);
+}
+function judge(ok, btn, timeout) {
+  if (qLocked) return; qLocked = true; clearInterval(qTick);
+  const it = QUIZ[qi];
+  if (it.type === 'mc') [...$('qChoices').children].forEach((b, k) => { b.disabled = true; if (k + 1 === it.answer) b.classList.add('ok'); });
+  if (btn && !ok) btn.classList.add('no');
+  $('qInput').disabled = true;
+  const right = it.type === 'mc' ? `${it.answer}번 ${it.choices[it.answer - 1]}` : it.answers[0];
+  if (ok) {
+    const gain = Q_BASE + Math.round(Q_SPEED * left() / Q_TIME);
+    qScore += gain; $('qScore').textContent = qScore; flash($('qDelta'), gain);
+    $('qFb').textContent = `정답! +${gain}점`; $('qFb').className = 'good';
+  } else {
+    $('qFb').textContent = (timeout ? '시간 끝! ' : '아쉬워요. ') + '정답: ' + right; $('qFb').className = 'bad';
+  }
+  $('qNext').textContent = qi + 1 < QUIZ.length ? '다음 문제' : '결과 보기';
+  $('qNext').hidden = false; $('qNext').focus();
+}
+$('qShort').onsubmit = e => { e.preventDefault(); if (qLocked) return; const v = norm($('qInput').value); if (!v) return; judge(QUIZ[qi].answers.some(a => norm(a) === v)); };
+$('qNext').onclick = () => { qi++; if (qi < QUIZ.length) askQ(); else finish('quiz', qScore); };
+
+/* ---------------- 카드 뒤집기 ---------------- */
+let gScore, combo, pairs, opened, gLock, tries;
+function startGame() {
+  gScore = 0; combo = 0; pairs = 0; tries = 0; opened = []; gLock = false;
+  $('gScore').textContent = 0; info(); show('vGame');
+  const deck = [...PICS, ...PICS].map((p, i) => ({ p, r: Math.random(), i })).sort((a, b) => a.r - b.r);
+  const bd = $('board'); bd.innerHTML = '';
+  deck.forEach(c => {
+    const t = document.createElement('button'); t.className = 'tile'; t.dataset.p = c.p; t.setAttribute('aria-label', '뒤집힌 카드');
+    t.innerHTML = `<span class="in"><span class="b"></span><span class="f">${c.p}</span></span>`;
+    t.onclick = () => flip(t); bd.append(t);
+  });
+}
+function info() { $('gInfo').textContent = `찾은 짝 ${pairs} / ${PICS.length} · 시도 ${tries}` + (combo > 1 ? ` · 콤보 ×${combo}` : ''); }
+function flip(t) {
+  if (gLock || t.classList.contains('open') || t.classList.contains('done')) return;
+  t.classList.add('open'); t.setAttribute('aria-label', t.dataset.p); opened.push(t);
+  if (opened.length < 2) return;
+  tries++; const [a, b] = opened; opened = [];
+  if (a.dataset.p === b.dataset.p) {
+    combo++; pairs++;
+    const gain = G_HIT + (combo - 1) * G_COMBO;
+    gScore += gain; flash($('gDelta'), gain);
+    a.classList.add('done'); b.classList.add('done'); a.disabled = b.disabled = true;
+    if (combo > 1) { const c = $('combo'); c.textContent = `콤보 ×${combo}!`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
+    if (pairs === PICS.length) setTimeout(() => finish('game', gScore), 700);
+  } else {
+    combo = 0;
+    const lose = Math.min(G_MISS, gScore); gScore -= lose; if (lose) flash($('gDelta'), -lose);
+    gLock = true; a.classList.add('miss'); b.classList.add('miss');
+    setTimeout(() => { [a, b].forEach(x => { x.classList.remove('open', 'miss'); x.setAttribute('aria-label', '뒤집힌 카드'); }); gLock = false; }, 800);
+  }
+  $('gScore').textContent = gScore; info();
+}
+
+/* ---------------- 랭킹 등록 창 ---------------- */
+let cur = null;
+async function finish(mode, score) {
+  cur = { mode, score, saved: false };
+  $('dTitle').textContent = (mode === 'quiz' ? '퀴즈' : '카드 뒤집기') + ' 끝! 랭킹에 등록할까요?';
+  $('dFinal').innerHTML = `내 점수 <b>${score.toLocaleString('ko-KR')}</b>점`;
+  $('dName').value = ''; $('dName').disabled = false; $('dSave').disabled = false;
+  $('dMsg').textContent = '실명 대신 닉네임을 써 주세요.'; $('dMsg').className = 'msg';
+  $('dlg').hidden = false; setTimeout(() => $('dName').focus(), 50);
+  loadTop();
+}
+async function loadTop(meId) {
+  $('dTop').innerHTML = '<p class="empty">불러오는 중…</p>';
+  try { $('dTop').innerHTML = rankTable(await store.list(cur.mode, 5), meId); }
+  catch (e) { console.error(e); $('dTop').innerHTML = '<p class="empty">랭킹을 불러오지 못했어요.</p>'; }
+}
+$('dForm').onsubmit = async e => {
+  e.preventDefault(); if (cur.saved) return;
+  const name = $('dName').value.trim().slice(0, 12);
+  if (!name) { $('dMsg').textContent = '닉네임을 입력해 주세요.'; $('dMsg').className = 'msg no'; return; }
+  $('dSave').disabled = true;
+  try {
+    const id = await store.add(cur.mode, name, cur.score);
+    cur.saved = true; $('dName').disabled = true;
+    $('dMsg').textContent = '등록했어요!'; $('dMsg').className = 'msg';
+    loadTop(id);
+  } catch (err) { console.error(err); $('dSave').disabled = false; $('dMsg').textContent = '등록하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; $('dMsg').className = 'msg no'; }
+};
+const closeDlg = () => { $('dlg').hidden = true; };
+$('dAgain').onclick = () => { closeDlg(); cur.mode === 'quiz' ? startQuiz() : startGame(); };
+$('dRank').onclick = () => { closeDlg(); openRank(cur.mode); };
+$('dHome').onclick = () => { closeDlg(); show('vHome'); };
+
+/* ---------------- 전체 랭킹 ---------------- */
+let rkMode = 'quiz';
+async function openRank(mode = rkMode) {
+  rkMode = mode; show('vRank');
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.m === mode));
+  $('rkAll').innerHTML = '<p class="empty">불러오는 중…</p>';
+  $('rkMsg').textContent = store.online ? '상위 100명까지 보입니다.' : '연습 모드: 이 기기 브라우저에 저장된 기록만 보입니다.';
+  try { $('rkAll').innerHTML = rankTable(await store.list(mode, 100)); }
+  catch (e) { console.error(e); $('rkAll').innerHTML = '<p class="empty">랭킹을 불러오지 못했어요.</p>'; }
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => openRank(t.dataset.m));
+
+/* ---------------- 이동 ---------------- */
+$('goQuiz').onclick = startQuiz;
+$('goGame').onclick = startGame;
+$('goRank').onclick = () => openRank('quiz');
+$('rkHome').onclick = () => show('vHome');
+$('toHome').onclick = () => { if (!$('vHome').hidden) return; if (confirm('처음 화면으로 갈까요? 진행 중인 점수는 사라집니다.')) { clearInterval(qTick); closeDlg(); show('vHome'); } };
+</script>
+</body>
+</html>
