@@ -147,7 +147,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
   <p class="peek" id="gPeek" aria-live="polite"></p>
   <div class="board" id="board"></div>
   <div class="ready" id="gReady" hidden><p>연습 끝! 본게임은 카드 20장(10쌍)입니다.</p><button class="btn" id="gMain">본게임 시작</button></div>
-  <p class="msg" id="gRule" style="text-align:center">처음 5초 동안 앞면을 보여 줍니다. 맞히면 +100점, 콤보마다 +30점씩 더! 틀리면 −30점(0점 아래로는 내려가지 않아요).</p>
+  <p class="msg" id="gRule" style="text-align:center">처음 5초 동안 앞면을 보여 줍니다. 맞히면 +100점, 콤보마다 +30점씩 더! 틀리면 −30점(0점 아래로는 내려가지 않아요). 1분 30초 안에 끝내면 남은 1초마다 +10점!</p>
 </section>
 
 <!-- 랭킹 -->
@@ -219,7 +219,8 @@ const PICS = Array.from({ length: 10 }, (_, i) => `img/c${String(i + 1).padStart
 const PRACTICE = [PICS[0], PICS[3]];   // 연습 판: 사진 1, 4 (2쌍 = 4장)
 PICS.forEach(src => { const im = new Image(); im.src = src; });   // 미리 불러오기
 const G_HIT = 100, G_COMBO = 30, G_MISS = 30;
-const PEEK = 5;   // 시작할 때 앞면을 보여 주는 시간(초)
+const PEEK = 5, PEEK_PRACTICE = 3;   // 시작할 때 앞면을 보여 주는 시간(초): 본게임, 연습 판
+const G_TIME = 90, G_TBONUS = 10;   // 본게임 보너스 시간(초), 남은 1초마다 더하는 점수
 
 /* ---------------- 공통 ---------------- */
 const $ = id => document.getElementById(id);
@@ -333,7 +334,7 @@ function deal(prac) {
   /* 처음 PEEK초 동안 앞면을 보여 주고, 뒤집은 뒤부터 시간이 흐름 */
   bd.classList.add('peeking');
   requestAnimationFrame(() => bd.querySelectorAll('.tile').forEach(t => t.classList.add('open')));
-  let left = PEEK;
+  let left = practice ? PEEK_PRACTICE : PEEK;
   const say = () => $('gPeek').innerHTML = `앞면을 기억하세요! <b>${left}</b>초`;
   say();
   peekT = setInterval(() => {
@@ -343,7 +344,12 @@ function deal(prac) {
     bd.classList.remove('peeking');
     setTimeout(() => {   // 뒤집히는 모습이 끝난 뒤 시작
       gLock = false; gStart = performance.now();
-      const tick = () => { $('gPeek').textContent = `⏱ ${mmss(performance.now() - gStart)}`; };
+      const tick = () => {
+        const el = performance.now() - gStart;
+        if (practice) { $('gPeek').textContent = `⏱ ${mmss(el)}`; return; }
+        const rem = G_TIME * 1000 - el;
+        $('gPeek').innerHTML = `⏱ ${mmss(el)} · ` + (rem > 0 ? `보너스 시간 <b>${mmss(rem + 999)}</b>` : '보너스 시간 끝');
+      };
       tick(); gTick = setInterval(tick, 250);
     }, 400);
     $('gPeek').textContent = '시작!';
@@ -367,9 +373,12 @@ function flip(t) {
     a.classList.add('done'); b.classList.add('done'); a.disabled = b.disabled = true;
     if (combo > 1 && !practice) { const c = $('combo'); c.textContent = `콤보 ×${combo}!`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
     if (pairs === set.length) {
-      clearInterval(gTick); const took = performance.now() - gStart; $('gPeek').textContent = `⏱ ${mmss(took)} · 완료!`;
+      clearInterval(gTick); const took = performance.now() - gStart;
+      const bonus = practice ? 0 : Math.max(0, Math.ceil(G_TIME - took / 1000)) * G_TBONUS;
+      if (bonus) { gScore += bonus; flash($('gDelta'), bonus); }
+      $('gPeek').textContent = `⏱ ${mmss(took)} · 완료!` + (bonus ? ` 남은 시간 보너스 +${bonus}점` : '');
       if (practice) setTimeout(() => { $('gPrac').hidden = true; $('gReady').hidden = false; $('gMain').focus(); }, 500);
-      else setTimeout(() => finish('game', gScore, took), 700);
+      else setTimeout(() => finish('game', gScore, took, bonus), 1000);
     }
   } else {
     combo = 0;
@@ -382,10 +391,10 @@ function flip(t) {
 
 /* ---------------- 랭킹 등록 창 ---------------- */
 let cur = null;
-async function finish(mode, score, took) {
+async function finish(mode, score, took, bonus = 0) {
   cur = { mode, score, saved: false };
   $('dTitle').textContent = (mode === 'quiz' ? '퀴즈' : '카드 뒤집기') + ' 끝! 랭킹에 등록할까요?';
-  $('dFinal').innerHTML = `내 점수 <b>${score.toLocaleString('ko-KR')}</b>점` + (took ? ` · 걸린 시간 ${mmss(took)}` : '');
+  $('dFinal').innerHTML = `내 점수 <b>${score.toLocaleString('ko-KR')}</b>점` + (took ? ` · 걸린 시간 ${mmss(took)}` : '') + (took ? `<br><small>카드 ${(score - bonus).toLocaleString('ko-KR')}점 + 남은 시간 보너스 ${bonus.toLocaleString('ko-KR')}점</small>` : '');
   $('dName').value = ''; $('dName').disabled = false; $('dSave').disabled = false;
   $('dMsg').textContent = '실명 대신 닉네임을 써 주세요.'; $('dMsg').className = 'msg';
   $('dlg').hidden = false; setTimeout(() => $('dName').focus(), 50);
