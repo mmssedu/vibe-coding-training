@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오픈소스 Chart.js 그래프 · 예시 웹앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--accent:#0E9F6E;--deep:#0B7F58;--pale:#EEF8F5;--line:#D8F0E8;--ink:#142929;--sub:#354F53;--muted:#667D83;--bad:#C2410C;--badpale:#FFF1EA;--gold:#D99A00}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,calc(1.1vw + 12.6px),24px)}
+body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;word-break:keep-all;overflow-wrap:break-word;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+.banner{margin:0;font-size:.62rem;color:#7A4B00;background:#FFF3C4;text-align:center;padding:.25rem .8rem}
+header.top{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem 0}
+header.top h1{margin:0;font-size:.95rem;font-weight:900}
+header.top .sub{font-size:.68rem;color:var(--muted)}
+main{flex:1;display:grid;gap:.7rem;padding:.55rem .9rem .7rem;min-height:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.6rem .75rem;min-width:0;min-height:0;display:flex;flex-direction:column}
+.card h2{margin:0 0 .4rem;font-size:.78rem;font-weight:900;color:var(--deep)}
+.btn{font-weight:700;font-size:.74rem;color:#fff;background:var(--accent);border:0;border-radius:.55rem;padding:.35rem .9rem}
+.btn:hover{background:var(--deep)}.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{color:var(--deep);background:#fff;border:2px solid var(--line)}
+select,input[type=number],input[type=text],textarea{font-size:.74rem;color:var(--ink);border:2px solid var(--line);border-radius:.45rem;padding:.2rem .4rem;background:#fff}
+label.f{display:flex;flex-direction:column;gap:.15rem;font-size:.66rem;font-weight:700;color:var(--sub)}
+.msg{font-size:.68rem;line-height:1.45;color:var(--sub);min-height:1.4em;margin:.35rem 0 0}
+.msg.ok{color:var(--deep);font-weight:700}.msg.no{color:var(--bad);font-weight:700}
+[hidden]{display:none!important}
+
+main{grid-template-columns:1fr 13.5rem;padding-bottom:.5rem}
+.cv{position:relative;flex:1;min-height:0;overflow:hidden}
+@media(min-width:641px){body{height:100vh}}
+.types{display:flex;gap:.3rem;margin:0 0 .45rem}
+.types button{flex:1;font-size:.66rem;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--sub);border-radius:99px;padding:.12rem .3rem}
+.types button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+.rows{display:grid;gap:.2rem}
+.rows label{display:grid;grid-template-columns:2.6rem 1fr 3.2rem;align-items:center;gap:.35rem;font-size:.66rem;font-weight:700;color:var(--sub)}
+.rows input[type=range]{width:100%;accent-color:var(--accent)}
+.rows output{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+pre{margin:.4rem 0 0;font:500 .56rem/1.5 ui-monospace,Menlo,Consolas,monospace;background:#142929;color:#D8F0E8;border-radius:.5rem;padding:.4rem .55rem;white-space:pre-wrap;word-break:break-all}
+pre b{color:#7FE0BC;font-weight:700}
+.lic{font-size:.58rem;color:var(--muted);margin:.35rem 0 0;line-height:1.45}
+@media(max-width:640px){main{grid-template-columns:1fr}.cv{height:15rem;flex:none}}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>window.Chart || document.write('<script src="lib/chart.umd.js"><\/script>')</script>
+</head>
+<body>
+<p class="banner">예시 화면: 오픈소스 Chart.js로 그린 그래프입니다. 숫자는 가상 자료이고 저장되지 않습니다.</p>
+<header class="top"><h1>문항별 정답률 그래프</h1><span class="sub">오른쪽 막대를 움직이면 그래프가 바로 바뀌어요</span></header>
+<main>
+  <section class="card"><div class="cv"><canvas id="c" aria-label="문항별 정답률 그래프" role="img"></canvas></div><p class="msg" id="msg"></p></section>
+  <section class="card"><h2>그래프 모양</h2>
+    <div class="types" id="types"><button data-t="bar" aria-pressed="true">막대</button><button data-t="line" aria-pressed="false">꺾은선</button><button data-t="hbar" aria-pressed="false">가로</button></div>
+    <h2>정답률(%)</h2><div class="rows" id="rows"></div>
+    <pre>&lt;script src="…<b>chart.js@4.4.1</b>"&gt;
+new <b>Chart</b>(캔버스, { type, data })</pre>
+    <p class="lic">Chart.js · MIT 라이선스(무료, 저작권 표시 유지)</p>
+  </section>
+</main>
+<script>
+
+const Q=['1번','2번','3번','4번','5번'], val=[86,72,45,91,63];
+const rows=document.getElementById('rows'), msg=document.getElementById('msg');
+Q.forEach((q,i)=>{const l=document.createElement('label');l.innerHTML=q+'<input type="range" min="0" max="100" step="1" value="'+val[i]+'" aria-label="'+q+' 정답률"><output>'+val[i]+'%</output>';rows.append(l);
+  l.querySelector('input').addEventListener('input',e=>{val[i]=+e.target.value;l.querySelector('output').textContent=val[i]+'%';draw(false);});});
+let type='bar', chart=null;
+function draw(fresh){
+  if(!window.Chart){msg.className='msg no';msg.textContent='그래프 부품(Chart.js)을 불러오지 못했습니다.';return;}
+  const low=val.indexOf(Math.min(...val));
+  msg.className='msg';msg.innerHTML='가장 낮은 문항: <b>'+Q[low]+' ('+val[low]+'%)</b> → 다음 시간에 다시 설명';
+  if(chart&&!fresh){chart.data.datasets[0].data=val.slice();chart.data.datasets[0].backgroundColor=bg();chart.update();return;}
+  if(chart)chart.destroy();
+  Chart.defaults.font.family="'Noto Sans KR',sans-serif";Chart.defaults.font.size=Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize)*.62);Chart.defaults.color='#354F53';
+  const hb=type==='hbar';
+  chart=new Chart(document.getElementById('c'),{type:hb?'bar':type,data:{labels:Q,datasets:[{label:'정답률(%)',data:val.slice(),backgroundColor:bg(),borderColor:'#0E9F6E',borderWidth:type==='line'?3:0,borderRadius:type==='line'?0:6,pointRadius:5,tension:.3,fill:false}]},
+    options:{indexAxis:hb?'y':'x',responsive:true,maintainAspectRatio:false,animation:{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:500},plugins:{legend:{display:false}},
+      scales:hb?{x:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'#D8F0E8'}},y:{grid:{display:false}}}:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'#D8F0E8'}},x:{grid:{display:false}}}}});
+}
+function bg(){const low=Math.min(...val);return val.map(v=>v===low?'#C2410C':'#0E9F6E');}
+document.getElementById('types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;type=b.dataset.t;
+  document.querySelectorAll('#types button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(true);});
+draw(true);
+
+/* 강의 슬라이드 안에 넣었을 때: 넘김 키는 슬라이드로 보냄 */
+if (window.parent !== window) addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (['PageDown','PageUp','ArrowRight','ArrowLeft','Home','End','g','G','ㅎ'].includes(e.key)) { e.preventDefault(); parent.postMessage({deckKey: e.key}, '*'); }
+});
+</script>
+</body>
+</html>
