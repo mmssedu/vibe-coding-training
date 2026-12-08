@@ -60,7 +60,7 @@ main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:1.2rem 1rem 2rem}
 .fb .good{color:var(--deep)}.fb .bad{color:var(--bad)}
 .fb .btn{margin-left:auto}
 /* 카드 뒤집기 */
-.board{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:.6rem;width:min(var(--maxw,46rem),100%,calc((100vh - 14rem) * var(--cols,4) / var(--rows,4)));margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:.6rem;width:min(var(--maxw,46rem),100%,calc((100vh - 16.5rem) * var(--cols,4) / var(--rows,4)));margin:0 auto}
 .tile{aspect-ratio:1;perspective:600px;border:0;background:none;padding:0}
 .tile .in{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
 .tile.open .in,.tile.done .in{transform:rotateY(180deg)}
@@ -71,6 +71,9 @@ main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:1.2rem 1rem 2rem}
 .tile .f img{width:100%;height:100%;object-fit:cover;display:block}
 .practice{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;margin:0 0 .8rem;font-weight:700;color:var(--deep)}
 .practice span{background:#FFF3C4;color:#7A4B00;border-radius:99px;padding:.2rem .8rem;font-size:.8rem}
+.peek{text-align:center;font-weight:900;font-size:1.2rem;color:var(--deep);margin:0 0 .6rem;font-variant-numeric:tabular-nums}
+.peek b{color:var(--gold);font-size:1.5rem}
+.board.peeking .tile{cursor:default}
 .ready{text-align:center;margin:1rem 0 0}
 .ready p{font-weight:900;font-size:1.2rem;margin:0 0 .6rem}
 .tile.done .f{border-color:var(--accent);background:#DFF5EC}
@@ -141,9 +144,10 @@ table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
 <section id="vGame" hidden>
   <div class="hud"><span id="gInfo"></span><span class="sc">점수 <b id="gScore">0</b><span class="delta" id="gDelta"></span></span></div>
   <div class="practice" id="gPrac" hidden><span>연습 판 · 점수 없음</span>카드 4장(2쌍)으로 연습해 보세요<button class="btn ghost" id="gSkip">연습 건너뛰기</button></div>
+  <p class="peek" id="gPeek" aria-live="polite"></p>
   <div class="board" id="board"></div>
   <div class="ready" id="gReady" hidden><p>연습 끝! 본게임은 카드 20장(10쌍)입니다.</p><button class="btn" id="gMain">본게임 시작</button></div>
-  <p class="msg" id="gRule" style="text-align:center">맞히면 +100점, 콤보마다 +30점씩 더! 틀리면 −30점(0점 아래로는 내려가지 않아요).</p>
+  <p class="msg" id="gRule" style="text-align:center">처음 5초 동안 앞면을 보여 줍니다. 맞히면 +100점, 콤보마다 +30점씩 더! 틀리면 −30점(0점 아래로는 내려가지 않아요).</p>
 </section>
 
 <!-- 랭킹 -->
@@ -215,6 +219,7 @@ const PICS = Array.from({ length: 10 }, (_, i) => `img/c${String(i + 1).padStart
 const PRACTICE = [PICS[0], PICS[3]];   // 연습 판: 사진 1, 4 (2쌍 = 4장)
 PICS.forEach(src => { const im = new Image(); im.src = src; });   // 미리 불러오기
 const G_HIT = 100, G_COMBO = 30, G_MISS = 30;
+const PEEK = 5;   // 시작할 때 앞면을 보여 주는 시간(초)
 
 /* ---------------- 공통 ---------------- */
 const $ = id => document.getElementById(id);
@@ -307,11 +312,13 @@ $('qShort').onsubmit = e => { e.preventDefault(); if (qLocked) return; const v =
 $('qNext').onclick = () => { qi++; if (qi < QUIZ.length) askQ(); else finish('quiz', qScore); };
 
 /* ---------------- 카드 뒤집기 ---------------- */
-let gScore, combo, pairs, opened, gLock, tries, practice, set;
+let gScore, combo, pairs, opened, gLock, tries, practice, set, gStart = 0, gTick, peekT;
+const mmss = ms => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+function stopGameTimers() { clearInterval(gTick); clearInterval(peekT); }
 function startGame() { show('vGame'); deal(true); }
 function deal(prac) {
   practice = prac; set = prac ? PRACTICE : PICS;
-  gScore = 0; combo = 0; pairs = 0; tries = 0; opened = []; gLock = false;
+  stopGameTimers(); gScore = 0; combo = 0; pairs = 0; tries = 0; opened = []; gLock = true; gStart = 0;
   $('gScore').textContent = 0; $('gPrac').hidden = !prac; $('gReady').hidden = true; $('gRule').hidden = prac; info();
   const n = set.length * 2, cols = prac ? 2 : (innerWidth <= 640 ? 4 : 5), rows = n / cols;
   const bd = $('board'); bd.innerHTML = '';
@@ -323,6 +330,24 @@ function deal(prac) {
     t.innerHTML = `<span class="in"><span class="b"></span><span class="f"><img src="${c.p}" alt="그림 ${k}" draggable="false"></span></span>`;
     t.onclick = () => flip(t); bd.append(t);
   });
+  /* 처음 PEEK초 동안 앞면을 보여 주고, 뒤집은 뒤부터 시간이 흐름 */
+  bd.classList.add('peeking');
+  requestAnimationFrame(() => bd.querySelectorAll('.tile').forEach(t => t.classList.add('open')));
+  let left = PEEK;
+  const say = () => $('gPeek').innerHTML = `앞면을 기억하세요! <b>${left}</b>초`;
+  say();
+  peekT = setInterval(() => {
+    left--; if (left > 0) return say();
+    clearInterval(peekT);
+    bd.querySelectorAll('.tile').forEach(t => t.classList.remove('open'));
+    bd.classList.remove('peeking');
+    setTimeout(() => {   // 뒤집히는 모습이 끝난 뒤 시작
+      gLock = false; gStart = performance.now();
+      const tick = () => { $('gPeek').textContent = `⏱ ${mmss(performance.now() - gStart)}`; };
+      tick(); gTick = setInterval(tick, 250);
+    }, 400);
+    $('gPeek').textContent = '시작!';
+  }, 1000);
 }
 function info() {
   $('gInfo').textContent = (practice ? '연습 · ' : '') + `찾은 짝 ${pairs} / ${set.length} · 시도 ${tries}` + (combo > 1 ? ` · 콤보 ×${combo}` : '');
@@ -342,8 +367,9 @@ function flip(t) {
     a.classList.add('done'); b.classList.add('done'); a.disabled = b.disabled = true;
     if (combo > 1 && !practice) { const c = $('combo'); c.textContent = `콤보 ×${combo}!`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
     if (pairs === set.length) {
+      clearInterval(gTick); const took = performance.now() - gStart; $('gPeek').textContent = `⏱ ${mmss(took)} · 완료!`;
       if (practice) setTimeout(() => { $('gPrac').hidden = true; $('gReady').hidden = false; $('gMain').focus(); }, 500);
-      else setTimeout(() => finish('game', gScore), 700);
+      else setTimeout(() => finish('game', gScore, took), 700);
     }
   } else {
     combo = 0;
@@ -356,10 +382,10 @@ function flip(t) {
 
 /* ---------------- 랭킹 등록 창 ---------------- */
 let cur = null;
-async function finish(mode, score) {
+async function finish(mode, score, took) {
   cur = { mode, score, saved: false };
   $('dTitle').textContent = (mode === 'quiz' ? '퀴즈' : '카드 뒤집기') + ' 끝! 랭킹에 등록할까요?';
-  $('dFinal').innerHTML = `내 점수 <b>${score.toLocaleString('ko-KR')}</b>점`;
+  $('dFinal').innerHTML = `내 점수 <b>${score.toLocaleString('ko-KR')}</b>점` + (took ? ` · 걸린 시간 ${mmss(took)}` : '');
   $('dName').value = ''; $('dName').disabled = false; $('dSave').disabled = false;
   $('dMsg').textContent = '실명 대신 닉네임을 써 주세요.'; $('dMsg').className = 'msg';
   $('dlg').hidden = false; setTimeout(() => $('dName').focus(), 50);
@@ -404,7 +430,7 @@ $('goQuiz').onclick = startQuiz;
 $('goGame').onclick = startGame;
 $('goRank').onclick = () => openRank('quiz');
 $('rkHome').onclick = () => show('vHome');
-$('toHome').onclick = () => { if (!$('vHome').hidden) return; if (confirm('처음 화면으로 갈까요? 진행 중인 점수는 사라집니다.')) { clearInterval(qTick); closeDlg(); show('vHome'); } };
+$('toHome').onclick = () => { if (!$('vHome').hidden) return; if (confirm('처음 화면으로 갈까요? 진행 중인 점수는 사라집니다.')) { clearInterval(qTick); stopGameTimers(); closeDlg(); show('vHome'); } };
 </script>
 </body>
 </html>
