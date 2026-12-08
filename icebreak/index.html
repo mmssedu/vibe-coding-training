@@ -44,7 +44,7 @@ main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:1.2rem 1rem 2rem}
 .timer.low i{background:var(--bad)}
 .card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1.3rem 1.4rem}
 .qtype{display:inline-block;font-size:.7rem;font-weight:700;color:var(--deep);background:var(--pale);border-radius:99px;padding:.15rem .7rem;margin-bottom:.5rem}
-.q{font-size:1.5rem;font-weight:900;margin:0 0 1rem;line-height:1.4}
+.q{font-size:1.5rem;font-weight:900;margin:0 0 1rem;line-height:1.4;white-space:pre-line}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .choice{display:flex;align-items:center;gap:.7rem;text-align:left;font-size:1rem;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:.8rem;padding:.7rem .9rem}
 .choice i{font-style:normal;flex:none;display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--pale);color:var(--deep);font-weight:900}
@@ -211,10 +211,11 @@ const FIREBASE_CONFIG = {
 const QUIZ = [
   { type: 'mc', q: '성안중 1회 신입생 입학년도는?', choices: ['1900년', '1950년', '2000년', '2020년', '2026년'], answer: 3 },
   { type: 'mc', q: '성안중 교목은?', choices: ['사과나무', '향나무', '소나무', '은행나무', '단풍나무'], answer: 3 },
-  { type: 'short', q: '성안중 교목의 이름을 써 보세요. (힌트: ○나무)', answers: ['소나무'] },
-  { type: 'mc', q: '바이브 코딩에서 코드를 주로 작성하는 것은?', choices: ['교사', 'AI', '학생', '교장 선생님', '아무도 안 씀'], answer: 2 },
-  { type: 'short', q: '만든 웹앱을 인터넷에 올려 누구나 주소로 열 수 있게 하는 일을 두 글자로?', answers: ['배포'] },
-  { type: 'mc', q: '오늘 연수에서 HTML 파일을 무료로 웹에 올릴 때 쓰는 GitHub 기능은?', choices: ['GitHub Pages', 'GitHub Drive', 'GitHub Mail', 'GitHub Chat', 'GitHub Store'], answer: 1 },
+  { type: 'mc', q: '성안중학교 교화는?', choices: ['진달래', '벚꽃', '개나리', '목련', '살구꽃'], answer: 5 },
+  { type: 'mc', q: '성안중학교 주소 [\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0]에 들어갈 숫자로 옳은 것은?\n경기도 안산시 상록구 석호로 [\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0]', choices: ['11', '18', '81', '88', '99'], answer: 3 },
+  { type: 'mc', q: '성안중 교무실 대표번호 [\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0]에 들어갈 숫자로 옳은 것은?\n031-406-[\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0]', choices: ['3767', '3677', '3786', '3776', '6773'], answer: 4 },
+  { type: 'mc', q: '26학년도 성안중 종업식·졸업식 날짜는?', choices: ['2026. 12. 30.', '2027. 1. 6.', '2027. 1. 9.', '2027. 2. 6.', '2027. 2. 12.'], answer: 2 },
+  { type: 'mc', q: '성안중 1층에 있는 것은?', choices: ['가사실', '과학실1', '정보교육실', '미술실', '과학실'], answer: 1 },
 ];
 const Q_TIME = 20;            // 문제당 제한 시간(초)
 const Q_BASE = 100;           // 정답 기본 점수
