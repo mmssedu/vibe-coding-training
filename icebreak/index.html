@@ -60,14 +60,19 @@ main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:1.2rem 1rem 2rem}
 .fb .good{color:var(--deep)}.fb .bad{color:var(--bad)}
 .fb .btn{margin-left:auto}
 /* 카드 뒤집기 */
-.board{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;width:min(34rem,100%,calc(100vh - 12rem));margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:.6rem;width:min(var(--maxw,46rem),100%,calc((100vh - 14rem) * var(--cols,4) / var(--rows,4)));margin:0 auto}
 .tile{aspect-ratio:1;perspective:600px;border:0;background:none;padding:0}
 .tile .in{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
 .tile.open .in,.tile.done .in{transform:rotateY(180deg)}
 .tile .f,.tile .b{position:absolute;inset:0;display:grid;place-items:center;border-radius:.8rem;backface-visibility:hidden}
 .tile .b{background:var(--accent);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 8px,transparent 8px 16px);border:3px solid #fff;box-shadow:0 2px 0 var(--deep)}
 .tile .b::after{content:'?';color:#fff;font-weight:900;font-size:1.6rem}
-.tile .f{background:#fff;border:2px solid var(--line);transform:rotateY(180deg);font-size:2.2rem}
+.tile .f{background:#fff;border:2px solid var(--line);transform:rotateY(180deg);overflow:hidden}
+.tile .f img{width:100%;height:100%;object-fit:cover;display:block}
+.practice{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;margin:0 0 .8rem;font-weight:700;color:var(--deep)}
+.practice span{background:#FFF3C4;color:#7A4B00;border-radius:99px;padding:.2rem .8rem;font-size:.8rem}
+.ready{text-align:center;margin:1rem 0 0}
+.ready p{font-weight:900;font-size:1.2rem;margin:0 0 .6rem}
 .tile.done .f{border-color:var(--accent);background:#DFF5EC}
 .tile.miss .f{border-color:var(--bad);background:var(--badpale)}
 .combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:2.6rem;font-weight:900;color:var(--gold);text-shadow:0 3px 0 #fff,0 0 18px rgba(217,154,0,.35);pointer-events:none;opacity:0}
@@ -101,7 +106,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
 .dlg .nick input:focus{outline:none;border-color:var(--accent)}
 .dlg h4{margin:1rem 0 .3rem;font-size:.85rem;color:var(--deep)}
 .dlg .acts{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
-@media(max-width:640px){.pick,.choices{grid-template-columns:1fr}.hero h2{font-size:1.6rem}.q{font-size:1.25rem}.board{gap:.4rem}.tile .f{font-size:1.7rem}}
+@media(max-width:640px){.pick,.choices{grid-template-columns:1fr}.hero h2{font-size:1.6rem}.q{font-size:1.25rem}.board{gap:.4rem}}
 @media(prefers-reduced-motion:reduce){.tile .in{transition:none}.combo.show{animation:none;opacity:1}.mode{transition:none}}
 </style>
 </head>
@@ -135,8 +140,10 @@ table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
 <!-- 게임 -->
 <section id="vGame" hidden>
   <div class="hud"><span id="gInfo"></span><span class="sc">점수 <b id="gScore">0</b><span class="delta" id="gDelta"></span></span></div>
+  <div class="practice" id="gPrac" hidden><span>연습 판 · 점수 없음</span>카드 4장(2쌍)으로 연습해 보세요<button class="btn ghost" id="gSkip">연습 건너뛰기</button></div>
   <div class="board" id="board"></div>
-  <p class="msg" style="text-align:center">맞히면 +100점, 콤보마다 +30점씩 더! 틀리면 −30점(0점 아래로는 내려가지 않아요).</p>
+  <div class="ready" id="gReady" hidden><p>연습 끝! 본게임은 카드 20장(10쌍)입니다.</p><button class="btn" id="gMain">본게임 시작</button></div>
+  <p class="msg" id="gRule" style="text-align:center">맞히면 +100점, 콤보마다 +30점씩 더! 틀리면 −30점(0점 아래로는 내려가지 않아요).</p>
 </section>
 
 <!-- 랭킹 -->
@@ -170,7 +177,14 @@ table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
       firebaseConfig를 복사해 아래 null 자리에 붙여 넣습니다.
       비워 두면 '연습 모드'(이 기기 브라우저에만 저장)로 동작합니다.
    ========================================================= */
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA4TrvOZx7WmSLUrISuI6IygWKqJ9szwsA",
+  authDomain: "sa-8d195.firebaseapp.com",
+  projectId: "sa-8d195",
+  storageBucket: "sa-8d195.firebasestorage.app",
+  messagingSenderId: "304313967884",
+  appId: "1:304313967884:web:f3a80b82d649ccda519529"
+};
 /* 예시 모양
 const FIREBASE_CONFIG = {
   apiKey: "…", authDomain: "…", projectId: "…",
@@ -197,7 +211,9 @@ const Q_BASE = 100;           // 정답 기본 점수
 const Q_SPEED = 100;          // 빠르기 보너스 최대 점수(남은 시간 비율만큼)
 
 /* 카드 뒤집기 설정 */
-const PICS = ['⚡', '🔬', '🧪', '🧲', '🌍', '🔭', '🧬', '💡'];   // 8쌍 = 16장
+const PICS = Array.from({ length: 10 }, (_, i) => `img/c${String(i + 1).padStart(2, '0')}.jpg`);   // 본게임 10쌍 = 20장
+const PRACTICE = [PICS[0], PICS[3]];   // 연습 판: 사진 1, 4 (2쌍 = 4장)
+PICS.forEach(src => { const im = new Image(); im.src = src; });   // 미리 불러오기
 const G_HIT = 100, G_COMBO = 30, G_MISS = 30;
 
 /* ---------------- 공통 ---------------- */
@@ -291,31 +307,44 @@ $('qShort').onsubmit = e => { e.preventDefault(); if (qLocked) return; const v =
 $('qNext').onclick = () => { qi++; if (qi < QUIZ.length) askQ(); else finish('quiz', qScore); };
 
 /* ---------------- 카드 뒤집기 ---------------- */
-let gScore, combo, pairs, opened, gLock, tries;
-function startGame() {
+let gScore, combo, pairs, opened, gLock, tries, practice, set;
+function startGame() { show('vGame'); deal(true); }
+function deal(prac) {
+  practice = prac; set = prac ? PRACTICE : PICS;
   gScore = 0; combo = 0; pairs = 0; tries = 0; opened = []; gLock = false;
-  $('gScore').textContent = 0; info(); show('vGame');
-  const deck = [...PICS, ...PICS].map((p, i) => ({ p, r: Math.random(), i })).sort((a, b) => a.r - b.r);
+  $('gScore').textContent = 0; $('gPrac').hidden = !prac; $('gReady').hidden = true; $('gRule').hidden = prac; info();
+  const n = set.length * 2, cols = prac ? 2 : (innerWidth <= 640 ? 4 : 5), rows = n / cols;
   const bd = $('board'); bd.innerHTML = '';
+  bd.style.setProperty('--cols', cols); bd.style.setProperty('--rows', rows); bd.style.setProperty('--maxw', prac ? '20rem' : '46rem');
+  const deck = [...set, ...set].map(p => ({ p, r: Math.random() })).sort((a, b) => a.r - b.r);
   deck.forEach(c => {
     const t = document.createElement('button'); t.className = 'tile'; t.dataset.p = c.p; t.setAttribute('aria-label', '뒤집힌 카드');
-    t.innerHTML = `<span class="in"><span class="b"></span><span class="f">${c.p}</span></span>`;
+    const k = PICS.indexOf(c.p) + 1;
+    t.innerHTML = `<span class="in"><span class="b"></span><span class="f"><img src="${c.p}" alt="그림 ${k}" draggable="false"></span></span>`;
     t.onclick = () => flip(t); bd.append(t);
   });
 }
-function info() { $('gInfo').textContent = `찾은 짝 ${pairs} / ${PICS.length} · 시도 ${tries}` + (combo > 1 ? ` · 콤보 ×${combo}` : ''); }
+function info() {
+  $('gInfo').textContent = (practice ? '연습 · ' : '') + `찾은 짝 ${pairs} / ${set.length} · 시도 ${tries}` + (combo > 1 ? ` · 콤보 ×${combo}` : '');
+}
+function startMain() { deal(false); scrollTo(0, 0); }
+$('gSkip').onclick = startMain;
+$('gMain').onclick = startMain;
 function flip(t) {
   if (gLock || t.classList.contains('open') || t.classList.contains('done')) return;
-  t.classList.add('open'); t.setAttribute('aria-label', t.dataset.p); opened.push(t);
+  t.classList.add('open'); t.setAttribute('aria-label', '그림 ' + (PICS.indexOf(t.dataset.p) + 1)); opened.push(t);
   if (opened.length < 2) return;
   tries++; const [a, b] = opened; opened = [];
   if (a.dataset.p === b.dataset.p) {
     combo++; pairs++;
-    const gain = G_HIT + (combo - 1) * G_COMBO;
-    gScore += gain; flash($('gDelta'), gain);
+    const gain = practice ? 0 : G_HIT + (combo - 1) * G_COMBO;
+    if (gain) { gScore += gain; flash($('gDelta'), gain); }
     a.classList.add('done'); b.classList.add('done'); a.disabled = b.disabled = true;
-    if (combo > 1) { const c = $('combo'); c.textContent = `콤보 ×${combo}!`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
-    if (pairs === PICS.length) setTimeout(() => finish('game', gScore), 700);
+    if (combo > 1 && !practice) { const c = $('combo'); c.textContent = `콤보 ×${combo}!`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
+    if (pairs === set.length) {
+      if (practice) setTimeout(() => { $('gPrac').hidden = true; $('gReady').hidden = false; $('gMain').focus(); }, 500);
+      else setTimeout(() => finish('game', gScore), 700);
+    }
   } else {
     combo = 0;
     const lose = Math.min(G_MISS, gScore); gScore -= lose; if (lose) flash($('gDelta'), -lose);
@@ -354,7 +383,7 @@ $('dForm').onsubmit = async e => {
   } catch (err) { console.error(err); $('dSave').disabled = false; $('dMsg').textContent = '등록하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; $('dMsg').className = 'msg no'; }
 };
 const closeDlg = () => { $('dlg').hidden = true; };
-$('dAgain').onclick = () => { closeDlg(); cur.mode === 'quiz' ? startQuiz() : startGame(); };
+$('dAgain').onclick = () => { closeDlg(); if (cur.mode === 'quiz') startQuiz(); else { show('vGame'); deal(false); } };
 $('dRank').onclick = () => { closeDlg(); openRank(cur.mode); };
 $('dHome').onclick = () => { closeDlg(); show('vHome'); };
 
