@@ -131,7 +131,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
   <div class="pick">
     <button class="mode" id="goQuiz"><span class="ic">❓</span><b>성안중 퀴즈</b><span>객관식 · 주관식 문제. 맞히면 점수, 빨리 맞힐수록 더 많은 점수!</span></button>
     <button class="mode" id="goGame"><span class="ic">🃏</span><b>카드 뒤집기</b><span>같은 그림 두 장을 찾으세요. 연속으로 맞히면 콤보 보너스!</span></button>
-    <button class="mode" id="goElem"><span class="ic">⚗️</span><b>원소 기호 짝 찾기</b><span>과학 버전 카드 뒤집기. 원소 1~15번의 기호와 이름 짝(H - 수소)을 찾으세요.</span></button>
+    <button class="mode" id="goElem"><span class="ic">⚗️</span><b>원소 기호 짝 찾기</b><span>과학 버전 카드 뒤집기. 원소 1~10번의 기호와 이름 짝(H - 수소)을 찾으세요.</span></button>
   </div>
   <div class="homefoot"><button class="btn ghost" id="goRank">🏆 랭킹 보기</button></div>
 </section>
@@ -232,15 +232,15 @@ const G_HIT = 100, G_COMBO = 30, G_MISS = 30;
 const PEEK = 5, PEEK_PRACTICE = 3;   // 시작할 때 앞면을 보여 주는 시간(초): 본게임, 연습 판
 const G_TIME = 90, G_TBONUS = 10;   // 본게임 보너스 시간(초), 남은 1초마다 더하는 점수
 
-/* 원소 기호 짝 찾기(과학 버전): 원자 번호 1~15, [기호, 이름] */
+/* 원소 기호 짝 찾기(과학 버전): 원자 번호 1~10, [기호, 이름] */
 const ELEMENTS = [['H', '수소'], ['He', '헬륨'], ['Li', '리튬'], ['Be', '베릴륨'], ['B', '붕소'], ['C', '탄소'], ['N', '질소'], ['O', '산소'],
-  ['F', '플루오린'], ['Ne', '네온'], ['Na', '나트륨'], ['Mg', '마그네슘'], ['Al', '알루미늄'], ['Si', '규소'], ['P', '인']];
-const E_PEEK = 8, E_TIME = 150;   // 앞면 보여 주는 시간(초), 보너스 시간(초)
+  ['F', '플루오린'], ['Ne', '네온']];
+const E_PEEK = 8, E_TIME = 120;   // 앞면 보여 주는 시간(초), 보너스 시간(초)
 
 /* 게임 종류별 설정 */
 const KIND = {
   game: { name: '카드 뒤집기', peek: PEEK, time: G_TIME, cols: [5, 4] },
-  elem: { name: '원소 기호 짝 찾기', peek: E_PEEK, time: E_TIME, cols: [6, 5] },
+  elem: { name: '원소 기호 짝 찾기', peek: E_PEEK, time: E_TIME, cols: [5, 4] },
 };
 
 /* ---------------- 공통 ---------------- */
