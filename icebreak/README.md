@@ -41,7 +41,7 @@
    const FIREBASE_CONFIG = { apiKey: "…", authDomain: "…", projectId: "…", storageBucket: "…", messagingSenderId: "…", appId: "…" };
    ```
 4. 왼쪽 메뉴에서 **Firestore Database → 데이터베이스 만들기**를 누릅니다. 위치는 서울(asia-northeast3)을 권하고, **프로덕션 모드**로 시작합니다.
-5. Firestore의 **규칙** 탭에 이 폴더의 `firestore.rules` 내용을 붙여 넣고 **게시**합니다.
+5. Firestore의 **규칙** 탭에 이 폴더의 `firestore.rules` 내용을 붙여 넣고 **게시**합니다. 이 파일에는 웹앱 게시판(`board/`) 규칙도 함께 있으므로 `'ADMIN_PIN'`을 실제 관리자 비밀번호로 바꿔 붙여 넣습니다(자세한 내용은 `board/README.md`).
 6. GitHub에 올린 뒤 주소로 열어 퀴즈 하나를 끝내고 랭킹 등록이 되는지 확인합니다.
 
 메뉴 이름은 Firebase 화면이 바뀌면 다를 수 있습니다. 확인 필요.
@@ -52,5 +52,5 @@
 - 규칙이 허용하는 것: 랭킹 읽기, 새 기록 추가(닉네임 1~12자, 점수 0~10000). 수정·삭제는 막혀 있습니다.
 - 점수는 브라우저에서 계산하므로 마음먹으면 조작할 수 있습니다. 몸풀기용으로는 충분하지만 평가·시상에는 쓰지 않습니다.
 - 닉네임만 저장합니다. 참가자에게 실명·학번 대신 닉네임을 쓰도록 안내합니다.
-- 랭킹 초기화: Firebase 콘솔 → Firestore → `quizRanks` · `gameRanks` 컬렉션을 삭제합니다.
+- 랭킹 초기화: Firebase 콘솔 → Firestore → `quizRanks` · `gameRanks` · `elemRanks` 컬렉션을 삭제합니다.
 - 사용량: 연수 한 번 규모는 무료 요금제(Spark) 한도 안에서 충분할 것으로 보입니다. 한도는 Firebase 요금 안내에서 확인합니다(확인 필요).

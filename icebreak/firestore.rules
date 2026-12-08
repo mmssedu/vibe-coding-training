@@ -1,10 +1,13 @@
 rules_version = '2';
-// 아이스브레이킹 랭킹용 Firestore 보안 규칙
-// - 랭킹은 누구나 읽기 가능
-// - 새 기록 추가만 가능(닉네임 1~12자, 점수 0~10000 정수, 서버 시각)
-// - 수정·삭제는 막음(정리는 Firebase 콘솔에서 관리자가 직접)
+// 성안중 AI 연수 Firestore 보안 규칙 (프로젝트 전체: 아이스브레이킹 랭킹 + 웹앱 게시판)
+// Firebase 콘솔 → Firestore Database → 규칙 탭에 이 파일 전체를 붙여 넣고 [게시]
+// ※ 아래 'ADMIN_PIN'은 붙여 넣을 때 실제 관리자 비밀번호(숫자 4자리)로 바꾼다.
+//    실제 비밀번호는 공개 저장소에 올리지 않는다.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ── 아이스브레이킹 랭킹 ──
+    // 누구나 읽기, 새 기록 추가만(닉네임 1~12자, 점수 0~10000 정수, 서버 시각), 수정·삭제 막음
     match /{col}/{docId} {
       allow read: if col in ['quizRanks', 'gameRanks', 'elemRanks'];
       allow create: if col in ['quizRanks', 'gameRanks', 'elemRanks']
@@ -17,6 +20,53 @@ service cloud.firestore {
         && request.resource.data.score <= 10000
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
+    }
+
+    // ── 웹앱 게시판 ──
+    // 글: 누구나 읽기. 쓰기는 삭제 비밀번호(boardSecrets)와 함께 한 번에 저장할 때만
+    match /boardPosts/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'title', 'url', 'desc', 'color', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'title', 'url', 'desc', 'color', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 40
+        && request.resource.data.url is string
+        && request.resource.data.url.size() <= 300
+        && request.resource.data.url.matches('https://[^ ]{4,}')
+        && request.resource.data.desc is string
+        && request.resource.data.desc.size() <= 120
+        && request.resource.data.color in ['mint', 'yellow', 'pink', 'blue', 'purple']
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/boardSecrets/$(id));
+      allow update: if false;
+      // 맞는 비밀번호가 담긴 삭제 요청(boardDeletes)과 함께일 때만 삭제
+      allow delete: if existsAfter(/databases/$(database)/documents/boardDeletes/$(id));
+    }
+
+    // 글마다의 삭제 비밀번호: 아무도 읽을 수 없음
+    match /boardSecrets/{id} {
+      allow read, update: if false;
+      allow create: if request.resource.data.keys().hasOnly(['pin'])
+        && request.resource.data.pin is string
+        && request.resource.data.pin.matches('[0-9]{4}')
+        && !exists(/databases/$(database)/documents/boardPosts/$(id))
+        && existsAfter(/databases/$(database)/documents/boardPosts/$(id));
+      allow delete: if existsAfter(/databases/$(database)/documents/boardDeletes/$(id));
+    }
+
+    // 삭제 요청: 관리자 비밀번호이거나 글의 비밀번호와 같을 때만 만들 수 있고, 글도 함께 지워져야 함
+    match /boardDeletes/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['pin'])
+        && request.resource.data.pin is string
+        && (request.resource.data.pin == 'ADMIN_PIN'
+          || (exists(/databases/$(database)/documents/boardSecrets/$(id))
+            && get(/databases/$(database)/documents/boardSecrets/$(id)).data.pin == request.resource.data.pin))
+        && !existsAfter(/databases/$(database)/documents/boardPosts/$(id));
     }
   }
 }
