@@ -28,7 +28,7 @@ main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:1.2rem 1rem 2rem}
 .hero{text-align:center;margin:1rem 0 1.4rem}
 .hero h2{font-size:2rem;font-weight:900;margin:0 0 .3rem}
 .hero p{margin:0;color:var(--sub)}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
 .mode{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;background:#fff;border:2px solid var(--line);border-radius:1.1rem;padding:1.3rem 1.4rem;transition:transform .15s,border-color .15s}
 .mode:hover{transform:translateY(-3px);border-color:var(--accent)}
 .mode .ic{font-size:2.4rem;line-height:1}
@@ -69,6 +69,11 @@ main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:1.2rem 1rem 2rem}
 .tile .b::after{content:'?';color:#fff;font-weight:900;font-size:1.6rem}
 .tile .f{background:#fff;border:2px solid var(--line);transform:rotateY(180deg);overflow:hidden}
 .tile .f img{width:100%;height:100%;object-fit:cover;display:block}
+.tile{container-type:inline-size}
+.el{display:grid;place-items:center;width:100%;height:100%;font-weight:900;line-height:1}
+.el.sym{position:relative;font-size:46cqw;color:var(--deep);background:#F3FBF8}
+.el.sym small{position:absolute;left:8cqw;top:7cqw;font-size:15cqw;font-weight:700;color:var(--muted)}
+.el.nm{font-size:19cqw;color:var(--ink);background:#FFFCF0;padding:0 4cqw;text-align:center}
 .practice{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;margin:0 0 .8rem;font-weight:700;color:var(--deep)}
 .practice span{background:#FFF3C4;color:#7A4B00;border-radius:99px;padding:.2rem .8rem;font-size:.8rem}
 .peek{text-align:center;font-weight:900;font-size:1.2rem;color:var(--deep);margin:0 0 .6rem;font-variant-numeric:tabular-nums}
@@ -123,6 +128,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
   <div class="pick">
     <button class="mode" id="goQuiz"><span class="ic">❓</span><b>성안중 퀴즈</b><span>객관식 · 주관식 문제. 맞히면 점수, 빨리 맞힐수록 더 많은 점수!</span></button>
     <button class="mode" id="goGame"><span class="ic">🃏</span><b>카드 뒤집기</b><span>같은 그림 두 장을 찾으세요. 연속으로 맞히면 콤보 보너스!</span></button>
+    <button class="mode" id="goElem"><span class="ic">⚗️</span><b>원소 기호 짝 찾기</b><span>과학 버전 카드 뒤집기. 원소 1~15번의 기호와 이름 짝(H - 수소)을 찾으세요.</span></button>
   </div>
   <div class="homefoot"><button class="btn ghost" id="goRank">🏆 랭킹 보기</button></div>
 </section>
@@ -153,7 +159,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
 <!-- 랭킹 -->
 <section id="vRank" hidden>
   <div class="row" style="margin-bottom:.8rem"><h2 style="margin:0;font-size:1.5rem;font-weight:900">🏆 전체 랭킹</h2><button class="btn ghost" id="rkHome" style="margin-left:auto">처음으로</button></div>
-  <div class="tabs" role="tablist"><button class="tab" role="tab" data-m="quiz" aria-selected="true">퀴즈 랭킹</button><button class="tab" role="tab" data-m="game" aria-selected="false">게임 랭킹</button></div>
+  <div class="tabs" role="tablist"><button class="tab" role="tab" data-m="quiz" aria-selected="true">퀴즈</button><button class="tab" role="tab" data-m="game" aria-selected="false">카드 뒤집기</button><button class="tab" role="tab" data-m="elem" aria-selected="false">원소 기호</button></div>
   <div class="card"><div id="rkAll"></div></div>
   <p class="msg" id="rkMsg"></p>
 </section>
@@ -222,6 +228,17 @@ const G_HIT = 100, G_COMBO = 30, G_MISS = 30;
 const PEEK = 5, PEEK_PRACTICE = 3;   // 시작할 때 앞면을 보여 주는 시간(초): 본게임, 연습 판
 const G_TIME = 90, G_TBONUS = 10;   // 본게임 보너스 시간(초), 남은 1초마다 더하는 점수
 
+/* 원소 기호 짝 찾기(과학 버전): 원자 번호 1~15, [기호, 이름] */
+const ELEMENTS = [['H', '수소'], ['He', '헬륨'], ['Li', '리튬'], ['Be', '베릴륨'], ['B', '붕소'], ['C', '탄소'], ['N', '질소'], ['O', '산소'],
+  ['F', '플루오린'], ['Ne', '네온'], ['Na', '나트륨'], ['Mg', '마그네슘'], ['Al', '알루미늄'], ['Si', '규소'], ['P', '인']];
+const E_PEEK = 8, E_TIME = 150;   // 앞면 보여 주는 시간(초), 보너스 시간(초)
+
+/* 게임 종류별 설정 */
+const KIND = {
+  game: { name: '카드 뒤집기', peek: PEEK, time: G_TIME, cols: [5, 4] },
+  elem: { name: '원소 기호 짝 찾기', peek: E_PEEK, time: E_TIME, cols: [6, 5] },
+};
+
 /* ---------------- 공통 ---------------- */
 const $ = id => document.getElementById(id);
 const views = ['vHome', 'vQuiz', 'vGame', 'vRank'];
@@ -229,7 +246,7 @@ function show(v) { views.forEach(x => $(x).hidden = x !== v); scrollTo(0, 0); }
 function flash(el, n) { el.textContent = (n > 0 ? '+' : '') + n; el.className = 'delta ' + (n > 0 ? 'up' : 'down'); clearTimeout(el._t); el._t = setTimeout(() => el.textContent = '', 1200); }
 
 /* ---------------- 랭킹 저장소 ---------------- */
-const COL = { quiz: 'quizRanks', game: 'gameRanks' };
+const COL = { quiz: 'quizRanks', game: 'gameRanks', elem: 'elemRanks' };
 const store = { online: false };
 if (FIREBASE_CONFIG) {
   try {
@@ -313,28 +330,40 @@ $('qShort').onsubmit = e => { e.preventDefault(); if (qLocked) return; const v =
 $('qNext').onclick = () => { qi++; if (qi < QUIZ.length) askQ(); else finish('quiz', qScore); };
 
 /* ---------------- 카드 뒤집기 ---------------- */
-let gScore, combo, pairs, opened, gLock, tries, practice, set, gStart = 0, gTick, peekT;
+let gScore, combo, pairs, opened, gLock, tries, practice, set, gStart = 0, gTick, peekT, kind = 'game';
 const mmss = ms => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 function stopGameTimers() { clearInterval(gTick); clearInterval(peekT); }
-function startGame() { show('vGame'); deal(true); }
+function startGame() { kind = 'game'; show('vGame'); deal(true); }
+function startElem() { kind = 'elem'; show('vGame'); deal(false); }
 function deal(prac) {
-  practice = prac; set = prac ? PRACTICE : PICS;
+  const K = KIND[kind];
+  practice = prac; set = kind === 'elem' ? ELEMENTS.map(e => e[0]) : prac ? PRACTICE : PICS;
   stopGameTimers(); gScore = 0; combo = 0; pairs = 0; tries = 0; opened = []; gLock = true; gStart = 0;
   $('gScore').textContent = 0; $('gPrac').hidden = !prac; $('gReady').hidden = true; $('gRule').hidden = prac; info();
-  const n = set.length * 2, cols = prac ? 2 : (innerWidth <= 640 ? 4 : 5), rows = n / cols;
+  $('gRule').textContent = `처음 ${K.peek}초 동안 앞면을 보여 줍니다. 맞히면 +100점, 콤보마다 +30점씩 더! 틀리면 −30점(0점 아래로는 내려가지 않아요). ${mmss(K.time * 1000)} 안에 끝내면 남은 1초마다 +10점!`;
+  const n = set.length * 2, cols = prac ? 2 : K.cols[innerWidth <= 640 ? 1 : 0], rows = n / cols;
   const bd = $('board'); bd.innerHTML = '';
   bd.style.setProperty('--cols', cols); bd.style.setProperty('--rows', rows); bd.style.setProperty('--maxw', prac ? '20rem' : '46rem');
-  const deck = [...set, ...set].map(p => ({ p, r: Math.random() })).sort((a, b) => a.r - b.r);
+  const deck = [...set.map(p => ({ p, side: 0 })), ...set.map(p => ({ p, side: 1 }))].map(c => ({ ...c, r: Math.random() })).sort((a, b) => a.r - b.r);
   deck.forEach(c => {
     const t = document.createElement('button'); t.className = 'tile'; t.dataset.p = c.p; t.setAttribute('aria-label', '뒤집힌 카드');
-    const k = PICS.indexOf(c.p) + 1;
-    t.innerHTML = `<span class="in"><span class="b"></span><span class="f"><img src="${c.p}" alt="그림 ${k}" draggable="false"></span></span>`;
+    let face;
+    if (kind === 'elem') {
+      const i = set.indexOf(c.p), [sym, nm] = ELEMENTS[i];
+      face = c.side ? `<span class="el nm">${nm}</span>` : `<span class="el sym"><small>${i + 1}</small>${sym}</span>`;
+      t.dataset.label = c.side ? nm : `${i + 1}번 ${sym}`;
+    } else {
+      const k = PICS.indexOf(c.p) + 1;
+      face = `<img src="${c.p}" alt="그림 ${k}" draggable="false">`;
+      t.dataset.label = '그림 ' + k;
+    }
+    t.innerHTML = `<span class="in"><span class="b"></span><span class="f">${face}</span></span>`;
     t.onclick = () => flip(t); bd.append(t);
   });
   /* 처음 PEEK초 동안 앞면을 보여 주고, 뒤집은 뒤부터 시간이 흐름 */
   bd.classList.add('peeking');
   requestAnimationFrame(() => bd.querySelectorAll('.tile').forEach(t => t.classList.add('open')));
-  let left = practice ? PEEK_PRACTICE : PEEK;
+  let left = practice ? PEEK_PRACTICE : K.peek;
   const say = () => $('gPeek').innerHTML = `앞면을 기억하세요! <b>${left}</b>초`;
   say();
   peekT = setInterval(() => {
@@ -347,7 +376,7 @@ function deal(prac) {
       const tick = () => {
         const el = performance.now() - gStart;
         if (practice) { $('gPeek').textContent = `⏱ ${mmss(el)}`; return; }
-        const rem = G_TIME * 1000 - el;
+        const rem = K.time * 1000 - el;
         $('gPeek').innerHTML = `⏱ ${mmss(el)} · ` + (rem > 0 ? `보너스 시간 <b>${mmss(rem + 999)}</b>` : '보너스 시간 끝');
       };
       tick(); gTick = setInterval(tick, 250);
@@ -363,7 +392,7 @@ $('gSkip').onclick = startMain;
 $('gMain').onclick = startMain;
 function flip(t) {
   if (gLock || t.classList.contains('open') || t.classList.contains('done')) return;
-  t.classList.add('open'); t.setAttribute('aria-label', '그림 ' + (PICS.indexOf(t.dataset.p) + 1)); opened.push(t);
+  t.classList.add('open'); t.setAttribute('aria-label', t.dataset.label); opened.push(t);
   if (opened.length < 2) return;
   tries++; const [a, b] = opened; opened = [];
   if (a.dataset.p === b.dataset.p) {
@@ -374,11 +403,11 @@ function flip(t) {
     if (combo > 1 && !practice) { const c = $('combo'); c.textContent = `콤보 ×${combo}!`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
     if (pairs === set.length) {
       clearInterval(gTick); const took = performance.now() - gStart;
-      const bonus = practice ? 0 : Math.max(0, Math.ceil(G_TIME - took / 1000)) * G_TBONUS;
+      const bonus = practice ? 0 : Math.max(0, Math.ceil(KIND[kind].time - took / 1000)) * G_TBONUS;
       if (bonus) { gScore += bonus; flash($('gDelta'), bonus); }
       $('gPeek').textContent = `⏱ ${mmss(took)} · 완료!` + (bonus ? ` 남은 시간 보너스 +${bonus}점` : '');
       if (practice) setTimeout(() => { $('gPrac').hidden = true; $('gReady').hidden = false; $('gMain').focus(); }, 500);
-      else setTimeout(() => finish('game', gScore, took, bonus), 1000);
+      else setTimeout(() => finish(kind, gScore, took, bonus), 1000);
     }
   } else {
     combo = 0;
@@ -393,7 +422,7 @@ function flip(t) {
 let cur = null;
 async function finish(mode, score, took, bonus = 0) {
   cur = { mode, score, saved: false };
-  $('dTitle').textContent = (mode === 'quiz' ? '퀴즈' : '카드 뒤집기') + ' 끝! 랭킹에 등록할까요?';
+  $('dTitle').textContent = (mode === 'quiz' ? '퀴즈' : KIND[mode].name) + ' 끝! 랭킹에 등록할까요?';
   $('dFinal').innerHTML = `내 점수 <b>${score.toLocaleString('ko-KR')}</b>점` + (took ? ` · 걸린 시간 ${mmss(took)}` : '') + (took ? `<br><small>카드 ${(score - bonus).toLocaleString('ko-KR')}점 + 남은 시간 보너스 ${bonus.toLocaleString('ko-KR')}점</small>` : '');
   $('dName').value = ''; $('dName').disabled = false; $('dSave').disabled = false;
   $('dMsg').textContent = '실명 대신 닉네임을 써 주세요.'; $('dMsg').className = 'msg';
@@ -418,7 +447,7 @@ $('dForm').onsubmit = async e => {
   } catch (err) { console.error(err); $('dSave').disabled = false; $('dMsg').textContent = '등록하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; $('dMsg').className = 'msg no'; }
 };
 const closeDlg = () => { $('dlg').hidden = true; };
-$('dAgain').onclick = () => { closeDlg(); if (cur.mode === 'quiz') startQuiz(); else { show('vGame'); deal(false); } };
+$('dAgain').onclick = () => { closeDlg(); if (cur.mode === 'quiz') startQuiz(); else { kind = cur.mode; show('vGame'); deal(false); } };
 $('dRank').onclick = () => { closeDlg(); openRank(cur.mode); };
 $('dHome').onclick = () => { closeDlg(); show('vHome'); };
 
@@ -437,6 +466,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => openRank(t.data
 /* ---------------- 이동 ---------------- */
 $('goQuiz').onclick = startQuiz;
 $('goGame').onclick = startGame;
+$('goElem').onclick = startElem;
 $('goRank').onclick = () => openRank('quiz');
 $('rkHome').onclick = () => show('vHome');
 $('toHome').onclick = () => { if (!$('vHome').hidden) return; if (confirm('처음 화면으로 갈까요? 진행 중인 점수는 사라집니다.')) { clearInterval(qTick); stopGameTimers(); closeDlg(); show('vHome'); } };
