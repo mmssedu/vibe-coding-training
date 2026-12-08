@@ -22,7 +22,7 @@ em{font-style:normal;color:var(--accent)}
 .btn:hover{background:var(--deep);border-color:var(--deep);transform:translateY(-1px)}
 .btn.ghost{color:var(--deep);background:#fff;border-color:var(--line2)}
 .btn.ghost:hover{background:var(--pale)}
-.btn.sm{font-size:14px;padding:8px 16px}
+.btn.sm{font-size:14px;padding:8px 16px;white-space:nowrap}
 .btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
 
 /* 상단 바 */
@@ -172,7 +172,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
   .parts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .top nav{display:none}
   .top .btn{margin-left:auto}
+  .top .btn + .btn{margin-left:0}
+  .top .wrap{gap:8px}
 }
+@media (max-width:480px){.top .btn.sm{font-size:13px;padding:7px 12px}.top .org{font-size:14px;overflow:hidden;text-overflow:ellipsis;min-width:0}.top .gi{display:none}}
 @media (max-width:640px){
   .wrap{padding:0 16px}
   .hero{padding:40px 0 64px}
@@ -191,6 +194,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 <header class="top" id="top"><div class="wrap">
   <span class="org">성안중 AI 활용 연수</span>
   <nav aria-label="바로가기"><a href="#flow">연수 흐름</a><a href="#apps">예시 웹앱</a></nav>
+  <a class="btn sm ghost" href="icebreak/"><span class="gi" aria-hidden="true">🎮</span>몸풀기 게임</a>
   <a class="btn sm" href="slides.html#1">강의 입장</a>
 </div></header>
 

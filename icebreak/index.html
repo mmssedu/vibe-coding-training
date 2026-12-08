@@ -14,10 +14,13 @@ body{margin:0;min-height:100vh;background:var(--pale);color:var(--ink);font-fami
 button,input{font:inherit}button{cursor:pointer}
 [hidden]{display:none!important}
 header{display:flex;align-items:center;gap:.6rem;padding:.7rem 1.2rem;background:#fff;border-bottom:1px solid var(--line)}
-header h1{margin:0;font-size:1.05rem;font-weight:900;cursor:pointer}
+header h1{margin:0;font-size:1.05rem;font-weight:900;cursor:pointer;min-width:0}
+@media(max-width:400px){header{gap:.4rem;padding:.6rem .8rem}header h1{font-size:.9rem}.badge{font-size:.6rem;padding:.2rem .5rem}}
 header h1 em{font-style:normal;color:var(--accent)}
-.badge{margin-left:auto;font-size:.66rem;font-weight:700;border-radius:99px;padding:.2rem .7rem;background:#FFF3C4;color:#7A4B00}
+.badge{margin-left:auto;white-space:nowrap;font-size:.66rem;font-weight:700;border-radius:99px;padding:.2rem .7rem;background:#FFF3C4;color:#7A4B00}
 .badge.on{background:#DFF5EC;color:var(--deep)}
+.hub{font-size:.72rem;font-weight:700;color:var(--deep);text-decoration:none;border:2px solid var(--line);border-radius:99px;padding:.15rem .7rem;white-space:nowrap}
+.hub:hover{border-color:var(--accent)}
 main{flex:1;width:100%;max-width:56rem;margin:0 auto;padding:1.2rem 1rem 2rem}
 .btn{font-weight:700;font-size:.9rem;color:#fff;background:var(--accent);border:0;border-radius:.7rem;padding:.6rem 1.3rem}
 .btn:hover{background:var(--deep)}.btn:disabled{opacity:.4;cursor:default}
@@ -119,7 +122,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:.95rem}
 </style>
 </head>
 <body>
-<header><h1 id="toHome" title="처음 화면으로">성안중 <em>아이스브레이킹</em></h1><span class="badge" id="badge">연습 모드</span></header>
+<header><h1 id="toHome" title="처음 화면으로">성안중 <em>아이스브레이킹</em></h1><span class="badge" id="badge">연습 모드</span><a class="hub" href="../">연수 안내</a></header>
 <main>
 
 <!-- 메인 -->
